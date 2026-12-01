@@ -66,6 +66,16 @@ if g.get_boolean("running") {
   return o;
 }
 
+// A tunnel started outside Newbound (macOS: sudo nebula in Terminal) already
+// holds the interface and the port, so a second copy could only fail.
+if let Some(pid) = crate::nebula::nebula::info::nb_outside_pid(&root.join("networks").join(&servicename)) {
+  o.put_string("status", "ok");
+  o.put_boolean("already", true);
+  o.put_boolean("outside", true);
+  o.put_string("msg", &format!("{} is already running. It was started outside Newbound (process {}).", servicename, pid));
+  return o;
+}
+
 let config = confpath.canonicalize().unwrap().display().to_string();
 let cmd = Command::new(&bin.canonicalize().unwrap().display().to_string())
   .args(["-config", &config])

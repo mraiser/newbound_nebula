@@ -129,7 +129,12 @@ jo2.put_string("host_not_after", &nb_cert_not_after(&certbin, &f2.join("host.crt
         if s.has(&name) { supervised = s.get_object(&name).get_boolean("running"); }
       }
       jo2.put_boolean("supervised", supervised);
-      jo2.put_boolean("running", service_running || supervised);
+      // a tunnel started outside Newbound (macOS: sudo nebula in Terminal)
+      // is running too, even though Newbound can't stop it
+      let outside = if service_running || supervised { None } else { nb_outside_pid(&f2) };
+      jo2.put_boolean("outside", outside.is_some());
+      if let Some(pid) = outside { jo2.put_int("outside_pid", pid as i64); }
+      jo2.put_boolean("running", service_running || supervised || outside.is_some());
       jo2.put_boolean("boot", bootlist.contains(&name));
 
       let owner;
