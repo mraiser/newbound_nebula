@@ -6,7 +6,6 @@ use flowlang::rustcmd::{Transform};
 mod cmdinit;
 pub use cmdinit::cmdinit;
 mod api;
-pub static API : crate::api::api = crate::api::new();
 
 use std::sync::Once;
 pub mod nebula;
