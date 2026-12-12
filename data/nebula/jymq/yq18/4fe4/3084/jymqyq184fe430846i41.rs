@@ -4,7 +4,7 @@ let nbdir = DataStore::new().root.parent().unwrap().to_owned();
 let root = nbdir.join("runtime").join("nebula");
 let home = root.join("networks").join(&servicename);
 
-let users = crate::API.security.security.users();
+let users = crate::api::security::security::users();
 
 let f = home.join("members");
 if f.exists(){

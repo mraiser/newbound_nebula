@@ -26,7 +26,7 @@ if let Ok(sock) = UdpSocket::bind("0.0.0.0:0") {
 // here - exactly what a lighthouse would have told us.
 let mut observed = "".to_string();
 if observe != "" {
-  let users = crate::API.security.security.users();
+  let users = crate::api::security::security::users();
   if users.has(&observe) {
     let u = users.get_object(&observe);
     if u.has("address") { observed = u.get_string("address"); }
