@@ -17,6 +17,11 @@
 .nb-back:hover { color: var(--accent); border-color: var(--accent-dim); }
 .nb-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nb-title { font-family: var(--disp); font-size: 16px; letter-spacing: 0.06em; }
+/* The shared app:home mark (18px) and the title (16px) share one text baseline,
+   as Dev's .fr-title does; centring the two boxes left the mark ~2px low.
+   Back takes the mark's place while a network is open (one or the other shows). */
+.nb-brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.nb-brand .nb-title { line-height: 1; } /* keeps the pair as tall as the mark alone: the header stays 47px */
 .nb-crumb { color: var(--text-dim); }
 .nb-crumb b { color: var(--text); font-weight: 600; }
 .nb-spacer { flex: 1; }
