@@ -13,7 +13,7 @@ Other apps use the network too. Peers and Calls work across the internet when bo
 ## Before you start
 
 - You need to be signed in as an admin, on this device and on every device you manage from here.
-- To install the Nebula app on your first device, open the **Development** app, choose **git import** and import `https://github.com/mraiser/newbound_nebula`. Restart Newbound once, then turn the app on in **Applications**.
+- To install the Nebula app on your first device, open the **Development** app, press **⎇ git** at the top, then **⇩ import from git**, and import `https://github.com/mraiser/newbound_nebula`. Restart Newbound once, then turn the app on in **Applications**.
 - The device needs `curl` and `tar` to download the engine, and internet access to GitHub for the release list. Without GitHub, you can paste a release URL instead.
 - To add another device as a member, it needs to be connected in the **Peers** app. A peer is another device running Newbound.
 - Starting a tunnel needs a permission from the operating system. The app tells you what to do on your system (see "Start the network").
