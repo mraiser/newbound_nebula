@@ -8,6 +8,8 @@ Newbound peer you have admin access to — from one UI. **No publicly
 accessible lighthouse is required**: members discover each other over
 Newbound's own encrypted peer network (see "The peer mesh" below).
 
+Docs: [user guide](docs/guide.md) · [how it works](docs/how-it-works.md).
+
 ## Install
 
 Only your **first** instance touches git — rolling the app out to the rest
