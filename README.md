@@ -63,6 +63,15 @@ Open the Nebula app:
 All nebula commands are admin-only: they manage keys, spawn processes,
 and (on the legacy path) shell out to `sudo systemctl`.
 
+## Alerts
+
+On a Newbound with Alerts (mraiser/newbound#76), Settings → Alerts has
+**A network stopped by itself** (off until you turn it on): when a network's
+nebula engine exits on its own after running a while, so this computer is
+off that network. Not when you press Stop, and not when it fails to start
+(the page says so already). The kind is declared in
+`data/nebula/_ASSETS/alerts.json`. An older Newbound: nothing changes.
+
 ## The peer mesh — no public lighthouse needed
 
 A nebula lighthouse does two jobs: members report their public UDP
