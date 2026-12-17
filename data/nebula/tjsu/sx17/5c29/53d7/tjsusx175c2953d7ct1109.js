@@ -517,8 +517,11 @@ function renderServicePane(n){
   st.find('.tunnelstate-msg').text(
     n.supervised ? 'tunnel running (supervised)'
     : n.service_running ? 'tunnel running (systemd)'
+    : n.outside ? 'tunnel running (started outside Newbound, so stop it where it was started)'
     : 'tunnel not running');
   if (n.supervised) { $(ME).find('.svc-runnow').attr('hidden', true); $(ME).find('.svc-stopnow').removeAttr('hidden'); }
+  // started outside Newbound (macOS: sudo in Terminal): Newbound can neither start a second copy nor stop it
+  else if (n.outside) { $(ME).find('.svc-runnow').attr('hidden', true); $(ME).find('.svc-stopnow').attr('hidden', true); }
   else { $(ME).find('.svc-runnow').removeAttr('hidden'); $(ME).find('.svc-stopnow').attr('hidden', true); }
   $(ME).find('.svc-boot').prop('checked', !!n.boot);
   // systemd controls only where systemd exists — elsewhere they can only fail

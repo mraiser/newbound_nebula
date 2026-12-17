@@ -14,9 +14,17 @@ if g.has("nebulaservices") {
   if g.has(&servicename) { g.get_object(&servicename).put_boolean("running", false); }
 }
 o.put_string("status", "ok");
+// A tunnel started outside Newbound (macOS: sudo nebula in Terminal) may run
+// as root, so Newbound can't stop it - say where it can be stopped instead.
+let netdir = DataStore::new().root.parent().unwrap().join("runtime").join("nebula").join("networks").join(&servicename);
+let outside = if was { None } else { crate::nebula::nebula::info::nb_outside_pid(&netdir) };
 if was {
   println!("STOPPED nebula network {}", &servicename);
   o.put_string("msg", &format!("{} stopped", servicename));
+} else if let Some(pid) = outside {
+  o.put_string("status", "err");
+  o.put_boolean("outside", true);
+  o.put_string("msg", &format!("{} was started outside Newbound (process {}), so Newbound can't stop it. Stop it where it was started: in its Terminal window, press Ctrl+C.", servicename, pid));
 } else {
   o.put_string("msg", &format!("{} was not running as a supervised process", servicename));
 }

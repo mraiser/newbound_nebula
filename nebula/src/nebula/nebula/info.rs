@@ -78,6 +78,37 @@ pub fn nb_tun_access(bin: &Path, config: &str) -> DataObject {
   t
 }
 
+/// A network's tunnel started outside Newbound - typically the `sudo nebula
+/// -config …` the macOS hint above tells people to run in Terminal. Returns the
+/// pid of a running nebula process whose command line names this network's
+/// config.yml (as given, or with symlinks resolved). Newbound can see such a
+/// tunnel but not stop it (it may run as root). None when there is none, or
+/// where `ps` can't tell (Windows). A relative -config path isn't recognised.
+pub fn nb_outside_pid(netdir: &Path) -> Option<u32> {
+  if cfg!(windows) { return None; }
+  let conf = netdir.join("config.yml");
+  let mut forms: Vec<String> = vec![conf.display().to_string()];
+  if let Ok(c) = conf.canonicalize() {
+    let c = c.display().to_string();
+    if !forms.contains(&c) { forms.push(c); }
+  }
+  // -A (every process) and -ww (no width cut) mean the same on macOS and Linux
+  let out = std::process::Command::new("ps").args(["-A", "-ww", "-o", "pid=,ucomm=,command="]).output().ok()?;
+  for line in String::from_utf8_lossy(&out.stdout).lines() {
+    let Some((pid, rest)) = line.trim_start().split_once(char::is_whitespace) else { continue };
+    let Some((ucomm, cmdline)) = rest.trim_start().split_once(char::is_whitespace) else { continue };
+    // the engine itself, not the `sudo` that launched it
+    if ucomm != "nebula" { continue; }
+    let named = forms.iter().any(|f| {
+      cmdline.match_indices(f.as_str()).any(|(i, _)| {
+        cmdline[i + f.len()..].chars().next().map_or(true, |c| c.is_whitespace())
+      })
+    });
+    if named { if let Ok(p) = pid.parse::<u32>() { return Some(p); } }
+  }
+  None
+}
+
 /// A certificate's notAfter (RFC 3339) via `nebula-cert print -json`; "" if unknown.
 pub fn nb_cert_not_after(certbin: &Path, crt: &Path) -> String {
   let out = std::process::Command::new(certbin).args(["print", "-json", "-path", &crt.display().to_string()]).output();
@@ -229,7 +260,12 @@ jo2.put_string("host_not_after", &nb_cert_not_after(&certbin, &f2.join("host.crt
         if s.has(&name) { supervised = s.get_object(&name).get_boolean("running"); }
       }
       jo2.put_boolean("supervised", supervised);
-      jo2.put_boolean("running", service_running || supervised);
+      // a tunnel started outside Newbound (macOS: sudo nebula in Terminal)
+      // is running too, even though Newbound can't stop it
+      let outside = if service_running || supervised { None } else { nb_outside_pid(&f2) };
+      jo2.put_boolean("outside", outside.is_some());
+      if let Some(pid) = outside { jo2.put_int("outside_pid", pid as i64); }
+      jo2.put_boolean("running", service_running || supervised || outside.is_some());
       jo2.put_boolean("boot", bootlist.contains(&name));
 
       let owner;
