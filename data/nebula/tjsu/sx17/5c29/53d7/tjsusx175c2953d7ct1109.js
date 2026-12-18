@@ -783,8 +783,11 @@ function pushPolicy(net, peers, done){
   var bl = cfg.blocklist || {}, fw = cfg.firewall || '';
   var jobs = [], failures = [];
   peers.forEach(function(p){
-    if (Object.keys(bl).length) jobs.push(function(cb){ send_update_blocklist(net, bl, function(r){ var o = outcome(r); if (!o.ok) failures.push(peerName(p) + ' (' + o.msg + ')'); cb(); }, p); });
-    if (fw) jobs.push(function(cb){ send_set_firewall(net, fw, function(r){ var o = outcome(r); if (!o.ok) failures.push(peerName(p) + ' (' + o.msg + ')'); cb(); }, p); });
+    function note(r){ var o = outcome(r); if (!o.ok) failures.push(peerName(p) + ' (' + o.msg + ')'); }
+    function firewall(cb){ if (fw) send_set_firewall(net, fw, function(r){ note(r); cb(); }, p); else cb(); }
+    // one after the other on each member: both rewrite its connection.json and config.yml
+    if (Object.keys(bl).length) jobs.push(function(cb){ send_update_blocklist(net, bl, function(r){ note(r); firewall(cb); }, p); });
+    else if (fw) jobs.push(firewall);
   });
   var n = jobs.length;
   if (!n) return done(failures);
