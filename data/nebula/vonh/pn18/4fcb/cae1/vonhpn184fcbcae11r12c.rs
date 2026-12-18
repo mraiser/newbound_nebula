@@ -98,11 +98,24 @@ if f.exists() {
   let _x = fs::create_dir_all(&home);
   let mut networks = DataArray::new();
   jo.put_array("networks", networks.clone());
-  for file in fs::read_dir(&home).unwrap() {
-    let f2 = file.unwrap();
-    let name = f2.file_name().into_string().unwrap();
+  // Folders that look like a network but can't be read: {name, problem}.
+  // One odd folder is listed here and skipped; it never fails the page.
+  let mut incomplete = DataArray::new();
+  jo.put_array("incomplete", incomplete.clone());
+  for f2 in fs::read_dir(&home).into_iter().flatten().flatten() {
+    let name = f2.file_name().to_string_lossy().into_owned();
     let f2 = f2.path();
     if f2.join("ca.crt").exists() {
+      let (owner, jo3) = match nb_network_parts(&f2) {
+        Ok(parts) => parts,
+        Err(problem) => {
+          let mut bad = DataObject::new();
+          bad.put_string("name", &name);
+          bad.put_string("problem", &problem);
+          incomplete.push_object(bad);
+          continue;
+        }
+      };
       let mut jo2 = DataObject::new();
       networks.push_object(jo2.clone());
       jo2.put_string("name", &name);
@@ -139,11 +152,7 @@ jo2.put_string("host_not_after", &nb_cert_not_after(&certbin, &f2.join("host.crt
       jo2.put_boolean("running", service_running || supervised || outside.is_some());
       jo2.put_boolean("boot", bootlist.contains(&name));
 
-      let owner;
-      if f2.join("ca.key").exists() { owner = "local".to_string(); }
-      else { owner = fs::read_to_string(f2.join("owner.txt")).unwrap().trim().to_owned(); }
       jo2.put_string("owner", &owner);
-      let jo3 = DataObject::from_string(&fs::read_to_string(f2.join("connection.json")).unwrap());
       jo2.put_object("config", jo3);
     }
   }
