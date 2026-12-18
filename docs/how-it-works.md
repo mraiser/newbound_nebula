@@ -17,11 +17,11 @@ The page also embeds `app:tokens`, `app:home` (the ⌂ button) and `peer.peer_se
 
 | Command | Does |
 |---|---|
-| `info` | Engine version, OS facts (`tun`, `systemd`, `ufw`, `http_address`, `http_port`) and every network with its state and `connection.json` |
+| `info` | Engine version, OS facts (`tun`, `platform`, `systemd`, `ufw`, `http_address`, `http_port`) and every network with its state and `connection.json` |
 | `releases` | Lists Nebula releases from the GitHub API with `curl` (15 newest, 20 s limit). Drops drafts and keeps `.tar.gz` and `.zip` assets |
-| `install_release(url, version)` | `curl` to `bin/download.tgz`, `tar -xzf` into `bin/`, writes `bin/version.txt`. Answers `OK` or `ERROR: …` |
+| `install_release(url, version)` | `curl` to `bin/download.tgz` (`.zip` for a zip), `tar -xzf` (`tar -xf` for a zip) into `bin/`, checks that the engine file is there, writes `bin/version.txt`. Answers `OK` or `ERROR: …` |
 | `create_network(name, subnet, port)` | `nebula-cert ca -duration 87600h`, then signs this host (`X` → `1`, group `member`), then `save_config` |
-| `save_config(servicename, config)` | Renders `config.yml` from the fields and writes `connection.json`. With `use_yaml`, writes the given YAML as `config.yml` and nothing else |
+| `save_config(servicename, config)` | Renders `config.yml` from the fields and writes `connection.json`. With `use_yaml`, writes the given YAML as `config.yml` as it is, and keeps the flag and the YAML in `connection.json`. A `firewall` or `blocklist` the caller leaves out is kept from the stored `connection.json` |
 | `build_config(servicename)` | Rereads `connection.json` and renders again through `save_config` |
 | `port_status(port)` | Binds UDP `0.0.0.0:<port>` to see if it's free: `{bound, why}` |
 | `start(servicename)` | Spawns `bin/nebula -config <config.yml>` as a child process. See "Running a tunnel" |
@@ -47,7 +47,7 @@ Commands that return an object put the verdict in `data.status` (`ok`/`err`) and
 
 1. **Check for updates** calls `releases` on the device. If that fails, the browser fetches `https://api.github.com/repos/slackhq/nebula/releases` itself, with a 10 s limit. If that fails too, the page shows the error and the **Install from URL** box.
 2. Pre-releases are left out. The platform list is every asset named `nebula-<platform>.tar.gz` or `.zip`.
-3. The preselected platform comes from the installed file name in `version.txt`, or else from `tun.os` and `tun.arch` (`x86_64` → `amd64`, `aarch64` → `arm64`, `arm` → `arm-7`; macOS → `darwin`). A different choice warns, and installing it asks to confirm.
+3. The preselected platform is `info.platform`: the device's build target (`x86_64` → `amd64`, `aarch64` → `arm64`, macOS → `darwin`, mips and ppc64 with their endianness). On 32-bit ARM it asks `uname -m`: `armv6*` → `arm-6` (Pi Zero, Pi 1), `armv5*` → `arm-5`, anything else → `arm-7`, so a 32-bit Raspberry Pi OS on a 64-bit Pi gets `arm-7`, not `arm64`. A device from before `info.platform` falls back to the installed file name in `version.txt`, then `tun.os` and `tun.arch`. A different choice warns, and installing it asks to confirm.
 4. `install_release` downloads and unpacks. The page then rereads `info`: on Linux, if `tun.ready` is false, it says the new engine needs `setcap` again.
 
 ## Creating a network
@@ -105,8 +105,9 @@ The systemd path renders `_ASSETS/service.txt` (`ExecStart=<root>/bin/nebula -co
 
 The page does this in steps, from the owner's page:
 
+0. `info` on the peer: when the peer already has a network of that name that isn't this one (its own, or one from another owner), the page stops there and signs nothing.
 1. `add_member` on the owner: signs `members/<peer>/host.crt` and `host.key` with the CA. On a `firewall=member` network it adds `member` to the groups. On a failed signing it removes the folder. It writes `info.json` (`ip_address`, `groups`) and returns the CA cert, the member cert and the member key.
-2. `join_network` on the peer (`send_join_network(…, target)`): writes `ca.crt`, `host.crt`, `host.key`, `owner.txt` (the owner's peer id) and a config with the lighthouses from the page.
+2. `join_network` on the peer (`send_join_network(…, target)`): writes `ca.crt`, `host.crt`, `host.key`, `owner.txt` (the owner's peer id) and a config with the lighthouses from the page. It refuses, and changes nothing, when `networks/<name>/` holds a `ca.key` (reason `name_taken_own`: the peer owns a network of that name) or a different `ca.crt` (reason `name_taken`). The same network again (the same `ca.crt`) is fine.
 3. `members` again, then `syncMesh(quiet)`.
 
 The member key passes through the owner's browser page on its way to the peer. The page proposes the lowest host number from 2 that no member, lighthouse or this host uses. `add_member` doesn't check the address.
@@ -123,7 +124,7 @@ The member key passes through the owner's browser page on its way to the peer. T
 4. `pushPolicy`: `update_blocklist` (when the list isn't empty) and `set_firewall` (when the network has a mode) on every member.
    On one member they run one after the other, because both rewrite its `connection.json` and `config.yml`. Members run at the same time.
 
-Failures are collected per peer and shown in one message.
+Failures are collected per peer and shown in one message. Every answer counts, even one whose handling throws, so **Sync mesh** always comes back. A member that doesn't answer takes the peer network about 40 s per step to give up on: after 5 s the status strip names who the sync is waiting for, and after 3 minutes (a dropped page connection never answers) it stops waiting and says so. After **Add member** the strip keeps "syncing the mesh…" until the sync ends, then shows the result.
 
 ## Phones
 
@@ -163,7 +164,7 @@ All paths are under `runtime/nebula/` in the Newbound folder, unless they say ot
 
 | What | Where |
 |---|---|
-| Engine | `bin/nebula`, `bin/nebula-cert`, `bin/version.txt` (`version`, `binary`) |
+| Engine | `bin/nebula`, `bin/nebula-cert` (`nebula.exe`, `nebula-cert.exe` on Windows), `bin/version.txt` (`version`, `binary`) |
 | Network CA | `networks/<name>/ca.crt`; `ca.key` only on the owner |
 | This host's cert | `networks/<name>/host.crt`, `host.key` |
 | Owner of a joined network | `networks/<name>/owner.txt` (the owner's peer id). With `ca.key` present, `info` reports the owner as `local` |
@@ -218,9 +219,8 @@ App-wide: `start=` in `runtime/nebula/botd.properties` (empty by default), and t
 
 ## Limits and edge cases
 
-- `save_config` with `use_yaml` writes only `config.yml`, never `connection.json`. So the switch reads off after a reload, and the next render (save, `update_hosts`, `update_blocklist`, `set_firewall`, `build_config`) replaces the raw YAML.
-- `join_network` writes into `networks/<name>/` without checking whether the peer already has a network of that name. A peer that owns its own `nebula1` and joins another device's `nebula1` gets its certs overwritten, and keeps its old `ca.key`.
-- `start`, `add_phone` and `info` use `bin/nebula` and `bin/nebula-cert` without `.exe`. On Windows `start` and `add_phone` refuse with "not installed".
+- With `use_yaml` on, `config.yml` is the raw YAML as it is. `update_hosts`, `update_blocklist` and `set_firewall` still store their values in `connection.json`, but they reach `config.yml` only after the switch is off again.
+- A device holds one network per name, and every device proposes `nebula1`. A peer that already has a different network of that name can't be added; the owner creates a network with another name. No command renames a network.
 - No command deletes a network or leaves one. No command renews a certificate. New CAs last 10 years. Member certs end with the CA (`nebula-cert`'s default).
 - The **Service** fields `ip_address`, `subnet` and `groups` don't re-sign the host cert.
 - `save_config` means to skip lighthouses when it adds the mesh map, but it checks the overlay IP against the `lighthouses` keys, which are peer ids. So a lighthouse that is also a synced member gets two `static_host_map` entries for the same IP.
@@ -240,8 +240,8 @@ Setup for every check unless it says otherwise: two disposable Newbound instance
 |---|---|---|---|
 | `NEB-01` | Open the app with and without an engine; press **Refresh** | Version and file name, or "not installed" | *none* |
 | `NEB-02` | Press **Check for updates**; repeat with the device offline | Releases listed, no pre-releases; offline, the browser's list | *none* |
-| `NEB-03` | Choose another **platform**; press **Install** | Warning; a confirm before installing | *none* |
-| `NEB-04` | Install a release | `bin/nebula`, `bin/nebula-cert`, `version.txt`; the panel shows it | *none* |
+| `NEB-03` | Press **Check for updates**, on a PC and on a 32-bit Raspberry Pi OS; choose another **platform**; press **Install** | **platform** starts on this device's build (`linux-arm-7` on 32-bit Pi OS, `linux-arm-6` on a Pi Zero); warning; a confirm before installing | Unit `platform_tests` |
+| `NEB-04` | Install a release; on Windows, then **Run now** and **Add a phone** | `bin/nebula`, `bin/nebula-cert`, `version.txt` (`.exe` on Windows); the panel shows it; Windows finds the engine. A release without the engine says so | Unit `engine_file_names` |
 | `NEB-05` | Paste a release URL; press **Install from URL** | Installed as "custom (…)" | *none* |
 | `NEB-06` | Open the app with no engine | **New network** is off with a hint | *none* |
 | `NEB-07` | Create a network; run it | Row with **owner**; dot lit while running | *none* |
@@ -259,13 +259,13 @@ Setup for every check unless it says otherwise: two disposable Newbound instance
 | `NEB-19` | Edit **port**; press Esc; then Ctrl+S | **unsaved changes**; Esc asks; Ctrl+S saves | *none* |
 | `NEB-20` | Add, edit, remove a lighthouse; save | `config.yml` `static_host_map` and `lighthouse.hosts` follow | *none* |
 | `NEB-21` | Turn on **this host is a lighthouse** | **public address (for phones)** appears | *none* |
-| `NEB-22` | Turn on raw YAML, write YAML, save | `config.yml` is that YAML | *none* |
+| `NEB-22` | Turn on raw YAML, write YAML, save; reload; **Sync mesh** | `config.yml` is that YAML; the switch is still on; the YAML survives the sync | Q `save_config: use_yaml …`, `update_hosts: the raw YAML stays …` (3 checks) |
 | `NEB-23` | On Linux with ufw on, open **Service** | Both rules, each with **Copy** | *none* |
 | `NEB-24` | Set `http_address=127.0.0.1`; open **Service** | The loopback note; the ufw web rule hidden | Q `info: http_address reported` |
 | `NEB-25` | On A, **Add member** B | B has `networks/<name>/` with `owner.txt`; mesh synced | *none* |
 | `NEB-26` | Disconnect every peer; open **Members** | **Add member** off; the note links to Peers | *none* |
 | `NEB-27` | Add a member with groups `family` | Its groups are `member,family` | Q `add_member: member group added on member-firewall network` |
-| `NEB-28` | Press **Sync mesh** with B a member | B's and A's `config.yml` list each other in `static_host_map` | *none* |
+| `NEB-28` | Press **Sync mesh** with B a member; again with B frozen (`kill -STOP`) | B's and A's `config.yml` list each other in `static_host_map`; frozen: "waiting for B…" after 5 s, then "Mesh synced with problems" and the button back | *none* |
 | `NEB-29` | Add a phone and B; open **Members** | Both rows with kind, address, groups, dates | Q `members: both phones listed with added/not_after/fingerprint` |
 | `NEB-30` | **remove** a member; confirm | Folder gone; fingerprint in `pki.blocklist` on A and B; listed as removed | Q `remove_member: …` (5 checks), `update_blocklist: refuses a non-fingerprint` |
 | `NEB-31` | **Add a phone** with a lighthouse set | Blurred QR, **Show code**, countdown; gone after 10 min or on close | Q `Mode A: …` (8 checks) |
@@ -277,5 +277,7 @@ Setup for every check unless it says otherwise: two disposable Newbound instance
 | `NEB-37` | Choose B in **Select Peer** | B's engine and networks; the crumb names B | *none* |
 | `NEB-38` | Choose a peer without the app; **Install on this peer** | Installed and activated; **Reboot device** appears | *none* |
 | `NEB-39` | On B, open the joined network | No **Members** tab; the joined note | *none* |
+| `NEB-40` | Create `nebula2` on A and on B; on A, **Add member** B to `nebula2` | Refused in words before signing; B's `nebula2` files unchanged; no member on A. `join_network` called directly refuses too | Q `join_network: refuses …` (3 checks) |
+| `NEB-41` | On A's members-only network, **remove** a member; change **port**; **Save configuration**; **Sync mesh** | `config.yml` on A and B keeps `groups: [member]` and the fingerprint in `pki.blocklist` | Q `save_config: a save without …` (2 checks), `save_config: raw YAML on and off again keeps both`, `save_config: a caller that sends firewall and blocklist still wins` |
 
 Q covers the commands. The page and the dialogs have no automated test.

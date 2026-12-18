@@ -66,6 +66,8 @@ On a computer with systemd, the **Service** tab also has **Installed as systemd 
 
 This device signs a certificate, sends it to the peer over the Newbound connection, and the peer joins at once. Then the app runs **Sync mesh** by itself, so every member learns the new member's address. On the new member, open the Nebula app and press **Run now** there.
 
+A device can be in only one network of each name. If the peer already has a different network with this name (its own `nebula1`, say), the app says so and changes nothing on it. Create a network with another name to add that peer.
+
 ### Keep members connected
 
 Press **Sync mesh** on the **Members** tab when a member's address may have changed, or when a member was offline. It collects every member's addresses through Newbound and sends the full list to all of them. It also sends the list of removed members.
@@ -147,7 +149,7 @@ Settings
 - `NEB-19` **Save configuration** is enabled only when something changed. Ctrl+S or ⌘S saves, and Esc asks before it discards unsaved changes.
 - `NEB-20` The **Lighthouses** tab adds, edits and removes lighthouses. The change applies when you save.
 - `NEB-21` **this host is a lighthouse (publicly reachable)** shows the **public address (for phones)** field.
-- `NEB-22` **Override the other tabs with raw YAML** saves the YAML you write as the network's configuration file.
+- `NEB-22` **Override the other tabs with raw YAML** saves the YAML you write as the network's configuration file. It stays on, and your YAML stays, after a reload or a **Sync mesh**.
 - `NEB-23` On Linux with the ufw firewall on, the **Service** tab shows the two ufw rules that phones and members need, each with **Copy**.
 - `NEB-24` When Newbound only listens on this computer (`localhost`), the **Service** tab says phones and members can't open its pages over the network.
 
@@ -156,7 +158,7 @@ Members
 - `NEB-25` **Add member** signs a certificate for a connected peer and sends it. The peer joins, and **Sync mesh** runs.
 - `NEB-26` **Add member** proposes the lowest free address. With no connected peers, it's disabled and a note links to **Peers**.
 - `NEB-27` On a network with the members-only inbound rule, every Newbound member also gets the group `member`.
-- `NEB-28` **Sync mesh** sends every member the addresses of all the others, the blocklist and the inbound rule.
+- `NEB-28` **Sync mesh** sends every member the addresses of all the others, the blocklist and the inbound rule. While it waits for a member that doesn't answer, it names that member, and it always ends with a message.
 - `NEB-29` The members table shows each member's name, kind, address, groups, date added and expiry date. An expiry within 30 days is highlighted.
 - `NEB-30` **remove** asks you to confirm, then blocks the certificate here and on every Newbound member, and lists it under removed members.
 
@@ -174,6 +176,8 @@ Other devices
 - `NEB-37` **Select Peer** at the top right makes the whole app work on a connected peer.
 - `NEB-38` A peer without the Nebula app gets **Install on this peer**, and then **Reboot device**.
 - `NEB-39` A network this device joined has no **Members** tab, and says that members are managed by the owner.
+- `NEB-40` **Add member** refuses a peer that already has a different network with the same name, and changes nothing on it.
+- `NEB-41` **Save configuration** keeps the members-only inbound rule and the blocklist of removed members.
 
 ## Your data
 
@@ -190,9 +194,8 @@ Other devices
 - A removed member's certificate stays valid. The blocklist stops it, but a phone that already knows another phone's direct address may still reach it. Making a new network is the complete fix.
 - Phones don't receive the blocklist.
 - Changing **private ip address**, **private subnet** or **groups** on the **Service** tab doesn't change this device's certificate, which holds the real address and groups.
-- Raw YAML isn't remembered: when you open the network again, the switch is off, and **Sync mesh**, **remove** or the next save replace your YAML with the one the app makes.
+- With raw YAML on, your YAML is the configuration as it is: **Sync mesh** and **remove** keep their changes, but write them into the configuration only after you turn raw YAML off again.
 - The inbound rule allows only ping (ICMP) and TCP. Other traffic, such as UDP, is blocked unless you write your own YAML.
-- On Windows, **Run now** and **Add a phone** say the engine isn't installed. The app looks for `nebula` and `nebula-cert`, but the Windows release names them `nebula.exe` and `nebula-cert.exe`.
 - macOS has no background service: the tunnel runs in Terminal, or with Newbound running as root.
 - **Invite over home Wi-Fi** waits for a decision about the platform. The design is in [INVITES.md](INVITES.md).
 
@@ -206,6 +209,7 @@ Other devices
 | "Could not reach api.github.com" | Paste a release URL and press **Install from URL**. |
 | **Add member** is disabled | Connect the device in **Peers** first. |
 | "Signed, but the peer could not join" | Check that the peer is connected and has the Nebula app, then add it again. |
+| "… already has its own network called …" or "… is already in a different network called …" | That peer already has a network with this name. Create a network with another name on this device, then add the peer to it. |
 | "Mesh synced with problems" | The message names the members it couldn't reach. Press **Sync mesh** again when they're online. |
 | **Add a phone** says to add a lighthouse | Add a lighthouse with a public address, or mark this device as one and type its public address. Save, then try again. |
 | A phone joins but can't open Newbound | Open "Firewall: ufw is on" on the **Service** tab and run both rules. If the page says Newbound only listens on this computer, set `http_address=0.0.0.0` in `config.properties` and restart Newbound. |

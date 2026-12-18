@@ -77,6 +77,21 @@ y = open(os.path.join(home, 'config.yml')).read()
 check('create_network: inbound rules are groups [member]', y.count('groups: [member]') == 2 and 'host: any\n' not in y.split('inbound:')[1])
 check('create_network: nebula -test accepts the config', nebula_test(os.path.join(home, 'config.yml')))
 
+# ---- 4b. raw YAML survives (NEB-22) ----
+yhome = os.path.join(nets, 't-qa-yaml'); shutil.rmtree(yhome, ignore_errors=True)
+yc = cmd('create_network', sid, name='t-qa-yaml', subnet='192.168.247.X/24', port='4261')
+raw = '# raw\npki:\n  ca: ca.crt\n'
+yc.pop('yaml', None); yc['use_yaml'] = True; yc['yaml'] = raw
+cmd('save_config', sid, servicename='t-qa-yaml', config=yc)
+cj = json.load(open(os.path.join(yhome, 'connection.json')))
+check('save_config: use_yaml writes connection.json with the flag and the YAML', cj.get('use_yaml') is True and cj.get('yaml') == raw)
+cmd('update_hosts', sid, servicename='t-qa-yaml', hosts={'192.168.247.2': ['10.0.0.2:4261']})
+check('update_hosts: the raw YAML stays config.yml', open(os.path.join(yhome, 'config.yml')).read() == raw)
+cj = json.load(open(os.path.join(yhome, 'connection.json'))); cj['use_yaml'] = False; cj.pop('yaml', None)
+cmd('save_config', sid, servicename='t-qa-yaml', config=cj)
+check('save_config: switch off renders the template again, with the stored map', '10.0.0.2:4261' in open(os.path.join(yhome, 'config.yml')).read())
+shutil.rmtree(yhome, ignore_errors=True)
+
 # ---- 5. add_phone refusals ----
 r = cmd('add_phone', sid, servicename='t-qa', device_name='QA phone', groups='', pubkey='')
 check('add_phone: no lighthouse -> refused with reason no_lighthouse', r.get('reason') == 'no_lighthouse', str(r))
@@ -126,6 +141,23 @@ check('members: modes recorded (a, b2)', sorted(p.get('mode') for p in phones) =
 r = cmd('add_member', sid, servicename='t-qa', peer='qa-peer-uuid', ipaddress='192.168.248.9/24', groups='family')
 check('add_member: member group added on member-firewall network', r.get('groups') == 'member,family', str(r.get('groups')))
 
+# ---- 9b. join_network never overwrites a same-name network (NEB-40) ----
+jn = dict(servicename='t-qa', subnet='192.168.248.X/24', ipaddress='192.168.248.9/24', port='4260', owner='qa-owner',
+          ca_crt=r['ca_crt'], host_crt=r['host_crt'], host_key=r['host_key'], lighthouses={}, groups='')
+before = {f: open(os.path.join(home, f)).read() for f in ('ca.crt', 'host.crt', 'host.key')}
+j = cmd('join_network', sid, **jn)
+check('join_network: refuses a network this device owns (name_taken_own), files unchanged',
+      j.get('reason') == 'name_taken_own' and before == {f: open(os.path.join(home, f)).read() for f in before}, str(j)[:150])
+other = os.path.join(nets, 't-qa-jother'); os.makedirs(other, exist_ok=True)
+open(os.path.join(other, 'ca.crt'), 'w').write('-----BEGIN NEBULA CERTIFICATE-----\nnot this CA\n-----END NEBULA CERTIFICATE-----\n')
+j = cmd('join_network', sid, **dict(jn, servicename='t-qa-jother'))
+check('join_network: refuses a different network of that name (name_taken)', j.get('reason') == 'name_taken' and not os.path.exists(os.path.join(other, 'host.key')), str(j)[:150])
+same = os.path.join(nets, 't-qa-jsame'); os.makedirs(same, exist_ok=True)
+shutil.copy(os.path.join(home, 'ca.crt'), os.path.join(same, 'ca.crt'))
+j = cmd('join_network', sid, **dict(jn, servicename='t-qa-jsame'))
+check('join_network: the same network again joins', j.get('status') != 'err' and open(os.path.join(same, 'host.crt')).read() == r['host_crt'], str(j)[:150])
+shutil.rmtree(other, ignore_errors=True); shutil.rmtree(same, ignore_errors=True)
+
 # ---- 10. Remove -> blocklist ----
 pid = [k for k, v in m.items() if v.get('name') == 'QA phone A'][0]
 fp = m[pid]['fingerprint']
@@ -141,6 +173,21 @@ r = cmd('update_blocklist', sid, servicename='t-qa', blocklist={'nothex': {}})
 check('update_blocklist: refuses a non-fingerprint', r.get('status') == 'err')
 r = cmd('set_firewall', sid, servicename='t-qa', mode='everyone')
 check('set_firewall: refuses an unknown mode', r.get('status') == 'err')
+
+# ---- 10b. Save configuration keeps the member firewall and the blocklist (NEB-41) ----
+c = json.load(open(os.path.join(home, 'connection.json')))
+page = {k: c.get(k) for k in ('host', 'subnet', 'ip_address', 'port', 'groups', 'am_lighthouse', 'lighthouses')}
+page.update(public_address='', hosts=c.get('hosts', {}), use_yaml=False)  # an older page's payload: no firewall, no blocklist
+def saved(): return open(os.path.join(home, 'config.yml')).read(), json.load(open(os.path.join(home, 'connection.json')))
+cmd('save_config', sid, servicename='t-qa', config=page); y, c2 = saved()
+check('save_config: a save without firewall keeps groups [member]', y.count('groups: [member]') == 2 and c2.get('firewall') == 'member')
+check('save_config: a save without blocklist keeps it', fp in c2.get('blocklist', {}) and f'"{fp}"' in y)
+cmd('save_config', sid, servicename='t-qa', config=dict(page, use_yaml=True, yaml='# raw\n'))
+cmd('save_config', sid, servicename='t-qa', config=page); y, c2 = saved()
+check('save_config: raw YAML on and off again keeps both', y.count('groups: [member]') == 2 and f'"{fp}"' in y)
+cmd('save_config', sid, servicename='t-qa', config=dict(page, firewall='', blocklist={})); y, c2 = saved()
+check('save_config: a caller that sends firewall and blocklist still wins', 'groups: [member]' not in y and fp not in y)
+cmd('save_config', sid, servicename='t-qa', config=dict(page, firewall='member', blocklist=c['blocklist']))
 
 # ---- 11. old networks untouched ----
 old = [n for n in os.listdir(nets) if n in ('t-before', 't-after', 't-soon') and os.path.exists(os.path.join(nets, n, 'config.yml'))]

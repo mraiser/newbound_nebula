@@ -1,7 +1,7 @@
 let store = DataStore::new().root;
 let nbdir = store.parent().unwrap().to_owned();
 let root = nbdir.join("runtime").join("nebula");
-let bin = root.join("bin").join("nebula");
+let bin = crate::nebula::nebula::info::nb_engine_file(&root.join("bin"), "nebula");
 let confpath = root.join("networks").join(&servicename).join("config.yml");
 
 let mut o = DataObject::new();
