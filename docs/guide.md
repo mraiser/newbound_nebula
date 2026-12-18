@@ -158,7 +158,7 @@ Members
 - `NEB-25` **Add member** signs a certificate for a connected peer and sends it. The peer joins, and **Sync mesh** runs.
 - `NEB-26` **Add member** proposes the lowest free address. With no connected peers, it's disabled and a note links to **Peers**.
 - `NEB-27` On a network with the members-only inbound rule, every Newbound member also gets the group `member`.
-- `NEB-28` **Sync mesh** sends every member the addresses of all the others, the blocklist and the inbound rule.
+- `NEB-28` **Sync mesh** sends every member the addresses of all the others, the blocklist and the inbound rule. While it waits for a member that doesn't answer, it names that member, and it always ends with a message.
 - `NEB-29` The members table shows each member's name, kind, address, groups, date added and expiry date. An expiry within 30 days is highlighted.
 - `NEB-30` **remove** asks you to confirm, then blocks the certificate here and on every Newbound member, and lists it under removed members.
 

@@ -822,7 +822,7 @@ function proposeIP(){
 // OBSERVED for their connections, then push the merged map to everyone.
 // save_config renders it into static_host_map with punchy on — members
 // punch through to each other directly, no publicly reachable host needed.
-function syncMesh(quiet){
+function syncMesh(quiet, lead){
   var name = S.selected;
   var cfg = S.networks[name].config;
   var port = cfg.port;
@@ -837,72 +837,84 @@ function syncMesh(quiet){
   var ownerVotes = {};     // what members observe as the owner's public face
   var failures = [];
   var ownerIp = (cfg.ip_address || '').split('/')[0];
-  var pending = 2 * ids.length + 1;
 
   function addHost(ip, eps){
     if (!hosts[ip]) hosts[ip] = [];
     for (var i in eps) if (eps[i] && hosts[ip].indexOf(eps[i]) == -1) hosts[ip].push(eps[i]);
   }
+  function label(p){ return p ? peerName(p) : 'this instance'; }
 
+  // Every peer call is tracked until it answers, and an answer always counts
+  // (even one whose handling throws), so the button always comes back. A
+  // member that doesn't answer takes the peer network ~40 s to give up on,
+  // per step: after 5 s the strip names who it is waiting for, and after
+  // 3 minutes (a dropped page connection never answers) the sync gives up.
+  var pending = {}, nextKey = 0, finished = false, began = Date.now(), shown = '';
+  function track(who, fn, after){
+    var key = ++nextKey;
+    pending[key] = { who: who, after: after };
+    return function(result){
+      if (finished || !pending[key]) return;
+      delete pending[key];
+      try { fn(result, outcome(result)); } catch (e) { failures.push(who + ': ' + e.message); }
+      for (var k in pending) if (pending[k].after === after) return;
+      after();
+    };
+  }
+  var ticker = setInterval(function(){
+    var who = [];
+    for (var k in pending) if (who.indexOf(pending[k].who) == -1) who.push(pending[k].who);
+    var secs = Math.round((Date.now() - began) / 1000);
+    if (secs >= 180) return finish(failures.concat(['no answer from ' + (who.length ? who.join(', ') : 'the peer network') + ' after 3 minutes. Press Sync mesh to try again']));
+    var m = 'Syncing the mesh: waiting for ' + (who.length ? who.join(', ') : 'the peer network') + '…';
+    if (secs >= 5 && m != shown){ shown = m; status(m, 'busy'); }
+  }, 1000);
+  function finish(problems){
+    if (finished) return;
+    finished = true;
+    clearInterval(ticker);
+    busy('.syncmeshbutton', false);
+    var head = lead ? lead + ' ' : '';
+    if (problems.length) status(head + 'Mesh synced with problems: ' + problems.join('; '), 'err');
+    else status(head + 'Mesh synced across ' + (ids.length + 1) + ' hosts — members reach each other without a public lighthouse.', 'ok');
+    refreshNetworkPage();
+  }
+
+  // 2. push the same map to every member, then apply it locally
   function gathered(){
-    if (--pending > 0) return;
     for (var a in ownerVotes){ addHost(ownerIp, [a + ':' + port]); }
-    // push the same map to every member, then apply it locally
-    var pending2 = ids.length + 1;
-    function pushed(){
-      if (--pending2 > 0) return;
-      // then the blocklist and firewall mode, so offline members catch up
-      pushPolicy(name, ids, function(pf){
-        busy('.syncmeshbutton', false);
-        failures = failures.concat(pf);
-        if (failures.length) status('Mesh synced with problems: ' + failures.join('; '), 'err');
-        else if (!quiet) status('Mesh synced across ' + (ids.length + 1) + ' hosts — members reach each other without a public lighthouse.', 'ok');
-        refreshNetworkPage();
-      });
-    }
-    for (var k in ids){
-      (function(id){
-        send_update_hosts(name, hosts, function(result){
-          var o = outcome(result);
-          if (!o.ok) failures.push(peerName(id) + ': ' + o.msg);
-          pushed();
-        }, id);
-      })(ids[k]);
-    }
-    send_update_hosts(name, hosts, function(result){
-      var o = outcome(result);
+    ids.forEach(function(id){
+      send_update_hosts(name, hosts, track(label(id), function(result, o){
+        if (!o.ok) failures.push(label(id) + ': ' + o.msg);
+      }, pushed), id);
+    });
+    send_update_hosts(name, hosts, track(label(S.peer), function(result, o){
       if (!o.ok) failures.push('this instance: ' + o.msg);
-      pushed();
-    }, S.peer);
+    }, pushed), S.peer);
+  }
+  // 3. then the blocklist and firewall mode, so offline members catch up
+  function pushed(){
+    pushPolicy(name, ids, function(pf){ finish(failures.concat(pf)); });
   }
 
-  // the owner's own local candidates
-  send_endpoints(name, '', function(result){
-    var o = outcome(result);
+  // 1. gather: the owner's own local candidates
+  send_endpoints(name, '', track(label(S.peer), function(result, o){
     if (o.ok && result.data.endpoints) addHost(ownerIp, result.data.endpoints);
-    gathered();
-  }, S.peer);
+  }, gathered), S.peer);
 
-  for (var k in ids){
-    (function(id){
-      var mip = (S.members[id].ip_address || '').split('/')[0];
-      // what the owner's peer layer observed for this member
-      send_endpoints(name, id, function(result){
-        var o = outcome(result);
-        if (o.ok && result.data.observed) addHost(mip, [result.data.observed + ':' + port]);
-        gathered();
-      }, S.peer);
-      // the member's own local candidates + its view of the owner
-      send_endpoints(name, ownerUuid, function(result){
-        var o = outcome(result);
-        if (o.ok){
-          if (result.data.endpoints) addHost(mip, result.data.endpoints);
-          if (result.data.observed) ownerVotes[result.data.observed] = 1;
-        } else failures.push(peerName(id) + ': ' + o.msg);
-        gathered();
-      }, id);
-    })(ids[k]);
-  }
+  ids.forEach(function(id){
+    var mip = (S.members[id].ip_address || '').split('/')[0];
+    // what the owner's peer layer observed for this member
+    send_endpoints(name, id, track(label(S.peer), function(result, o){
+      if (o.ok && result.data.observed) addHost(mip, [result.data.observed + ':' + port]);
+    }, gathered), S.peer);
+    // the member's own local candidates + its view of the owner
+    send_endpoints(name, ownerUuid, track(label(id), function(result, o){
+      if (!o.ok) return failures.push(label(id) + ': ' + o.msg);
+      if (result.data.endpoints) addHost(mip, result.data.endpoints);
+      if (result.data.observed) ownerVotes[result.data.observed] = 1;
+    }, gathered), id);
+  });
 }
 $(ME).find('.syncmeshbutton').click(function(){ syncMesh(false); });
 
@@ -941,12 +953,13 @@ $(ME).find('.addmemberbutton').click(function(){
           var o2 = outcome(result2);
           status(o2.ok ? peerName(target) + ' joined ' + servicename + ' — syncing the mesh so everyone can reach it…'
                        : 'Signed, but the peer could not join: ' + o2.msg,
-                 o2.ok ? 'ok' : 'err');
+                 o2.ok ? 'busy' : 'err');
           send_members(servicename, function(result3){
             var o3 = outcome(result3);
             S.members = o3.ok ? (result3.data || {}) : {};
             renderMembers();
-            if (o2.ok) syncMesh(true);
+            if (o2.ok && !o3.ok) status(peerName(target) + ' joined ' + servicename + ', but the member list didn’t load: ' + o3.msg + ' Press Sync mesh once it shows.', 'err');
+            else if (o2.ok) syncMesh(true, peerName(target) + ' joined ' + servicename + '.');
           }, S.peer);
         }, target);
       }, S.peer);

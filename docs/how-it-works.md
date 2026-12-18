@@ -123,7 +123,7 @@ The member key passes through the owner's browser page on its way to the peer. T
 3. `update_hosts(name, map)` on every member and on the owner. `save_config` writes the map into `static_host_map`.
 4. `pushPolicy`: `update_blocklist` (when the list isn't empty) and `set_firewall` (when the network has a mode) on every member.
 
-Failures are collected per peer and shown in one message.
+Failures are collected per peer and shown in one message. Every answer counts, even one whose handling throws, so **Sync mesh** always comes back. A member that doesn't answer takes the peer network about 40 s per step to give up on: after 5 s the status strip names who the sync is waiting for, and after 3 minutes (a dropped page connection never answers) it stops waiting and says so. After **Add member** the strip keeps "syncing the mesh…" until the sync ends, then shows the result.
 
 ## Phones
 
@@ -264,7 +264,7 @@ Setup for every check unless it says otherwise: two disposable Newbound instance
 | `NEB-25` | On A, **Add member** B | B has `networks/<name>/` with `owner.txt`; mesh synced | *none* |
 | `NEB-26` | Disconnect every peer; open **Members** | **Add member** off; the note links to Peers | *none* |
 | `NEB-27` | Add a member with groups `family` | Its groups are `member,family` | Q `add_member: member group added on member-firewall network` |
-| `NEB-28` | Press **Sync mesh** with B a member | B's and A's `config.yml` list each other in `static_host_map` | *none* |
+| `NEB-28` | Press **Sync mesh** with B a member; again with B frozen (`kill -STOP`) | B's and A's `config.yml` list each other in `static_host_map`; frozen: "waiting for B…" after 5 s, then "Mesh synced with problems" and the button back | *none* |
 | `NEB-29` | Add a phone and B; open **Members** | Both rows with kind, address, groups, dates | Q `members: both phones listed with added/not_after/fingerprint` |
 | `NEB-30` | **remove** a member; confirm | Folder gone; fingerprint in `pki.blocklist` on A and B; listed as removed | Q `remove_member: …` (5 checks), `update_blocklist: refuses a non-fingerprint` |
 | `NEB-31` | **Add a phone** with a lighthouse set | Blurred QR, **Show code**, countdown; gone after 10 min or on close | Q `Mode A: …` (8 checks) |
