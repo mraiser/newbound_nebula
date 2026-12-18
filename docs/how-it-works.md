@@ -19,7 +19,7 @@ The page also embeds `app:tokens`, `app:home` (the ⌂ button) and `peer.peer_se
 |---|---|
 | `info` | Engine version, OS facts (`tun`, `systemd`, `ufw`, `http_address`, `http_port`) and every network with its state and `connection.json` |
 | `releases` | Lists Nebula releases from the GitHub API with `curl` (15 newest, 20 s limit). Drops drafts and keeps `.tar.gz` and `.zip` assets |
-| `install_release(url, version)` | `curl` to `bin/download.tgz`, `tar -xzf` into `bin/`, writes `bin/version.txt`. Answers `OK` or `ERROR: …` |
+| `install_release(url, version)` | `curl` to `bin/download.tgz` (`.zip` for a zip), `tar -xzf` (`tar -xf` for a zip) into `bin/`, checks that the engine file is there, writes `bin/version.txt`. Answers `OK` or `ERROR: …` |
 | `create_network(name, subnet, port)` | `nebula-cert ca -duration 87600h`, then signs this host (`X` → `1`, group `member`), then `save_config` |
 | `save_config(servicename, config)` | Renders `config.yml` from the fields and writes `connection.json`. With `use_yaml`, writes the given YAML as `config.yml` as it is, and keeps the flag and the YAML in `connection.json` |
 | `build_config(servicename)` | Rereads `connection.json` and renders again through `save_config` |
@@ -163,7 +163,7 @@ All paths are under `runtime/nebula/` in the Newbound folder, unless they say ot
 
 | What | Where |
 |---|---|
-| Engine | `bin/nebula`, `bin/nebula-cert`, `bin/version.txt` (`version`, `binary`) |
+| Engine | `bin/nebula`, `bin/nebula-cert` (`nebula.exe`, `nebula-cert.exe` on Windows), `bin/version.txt` (`version`, `binary`) |
 | Network CA | `networks/<name>/ca.crt`; `ca.key` only on the owner |
 | This host's cert | `networks/<name>/host.crt`, `host.key` |
 | Owner of a joined network | `networks/<name>/owner.txt` (the owner's peer id). With `ca.key` present, `info` reports the owner as `local` |
@@ -220,7 +220,6 @@ App-wide: `start=` in `runtime/nebula/botd.properties` (empty by default), and t
 
 - With `use_yaml` on, `config.yml` is the raw YAML as it is. `update_hosts`, `update_blocklist` and `set_firewall` still store their values in `connection.json`, but they reach `config.yml` only after the switch is off again.
 - A device holds one network per name, and every device proposes `nebula1`. A peer that already has a different network of that name can't be added; the owner creates a network with another name. No command renames a network.
-- `start`, `add_phone` and `info` use `bin/nebula` and `bin/nebula-cert` without `.exe`. On Windows `start` and `add_phone` refuse with "not installed".
 - No command deletes a network or leaves one. No command renews a certificate. New CAs last 10 years. Member certs end with the CA (`nebula-cert`'s default).
 - The **Service** fields `ip_address`, `subnet` and `groups` don't re-sign the host cert.
 - `save_config` means to skip lighthouses when it adds the mesh map, but it checks the overlay IP against the `lighthouses` keys, which are peer ids. So a lighthouse that is also a synced member gets two `static_host_map` entries for the same IP.
@@ -241,7 +240,7 @@ Setup for every check unless it says otherwise: two disposable Newbound instance
 | `NEB-01` | Open the app with and without an engine; press **Refresh** | Version and file name, or "not installed" | *none* |
 | `NEB-02` | Press **Check for updates**; repeat with the device offline | Releases listed, no pre-releases; offline, the browser's list | *none* |
 | `NEB-03` | Choose another **platform**; press **Install** | Warning; a confirm before installing | *none* |
-| `NEB-04` | Install a release | `bin/nebula`, `bin/nebula-cert`, `version.txt`; the panel shows it | *none* |
+| `NEB-04` | Install a release; on Windows, then **Run now** and **Add a phone** | `bin/nebula`, `bin/nebula-cert`, `version.txt` (`.exe` on Windows); the panel shows it; Windows finds the engine. A release without the engine says so | Unit `engine_file_names` |
 | `NEB-05` | Paste a release URL; press **Install from URL** | Installed as "custom (…)" | *none* |
 | `NEB-06` | Open the app with no engine | **New network** is off with a hint | *none* |
 | `NEB-07` | Create a network; run it | Row with **owner**; dot lit while running | *none* |

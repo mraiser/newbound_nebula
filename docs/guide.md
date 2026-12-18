@@ -195,7 +195,6 @@ Other devices
 - Changing **private ip address**, **private subnet** or **groups** on the **Service** tab doesn't change this device's certificate, which holds the real address and groups.
 - With raw YAML on, your YAML is the configuration as it is: **Sync mesh** and **remove** keep their changes, but write them into the configuration only after you turn raw YAML off again.
 - The inbound rule allows only ping (ICMP) and TCP. Other traffic, such as UDP, is blocked unless you write your own YAML.
-- On Windows, **Run now** and **Add a phone** say the engine isn't installed. The app looks for `nebula` and `nebula-cert`, but the Windows release names them `nebula.exe` and `nebula-cert.exe`.
 - macOS has no background service: the tunnel runs in Terminal, or with Newbound running as root.
 - **Invite over home Wi-Fi** waits for a decision about the platform. The design is in [INVITES.md](INVITES.md).
 

@@ -15,6 +15,24 @@ pub fn nb_shell_quote(s: &str) -> String {
   else { format!("'{}'", s.replace('\'', "'\\''")) }
 }
 
+/// An engine file in runtime/nebula/bin: `nebula` or `nebula-cert`, with
+/// `.exe` on Windows (its release zip holds nebula.exe and nebula-cert.exe).
+/// Every exists() check and every launch goes through here.
+pub fn nb_engine_file(bin: &Path, name: &str) -> std::path::PathBuf {
+  bin.join(format!("{}{}", name, std::env::consts::EXE_SUFFIX))
+}
+
+#[cfg(test)]
+mod engine_file_tests {
+  use super::nb_engine_file;
+  use std::path::Path;
+  #[test] fn engine_file_names() {
+    let exe = if cfg!(windows) { ".exe" } else { "" };
+    assert_eq!(nb_engine_file(Path::new("bin"), "nebula"), Path::new("bin").join(format!("nebula{}", exe)));
+    assert_eq!(nb_engine_file(Path::new("bin"), "nebula-cert"), Path::new("bin").join(format!("nebula-cert{}", exe)));
+  }
+}
+
 /// Is this process root (Unix) / elevated (Windows)? None when it can't tell.
 pub fn nb_is_root() -> Option<bool> {
   if cfg!(windows) {
@@ -143,7 +161,7 @@ let has_systemd = Path::new("/run/systemd/system").exists();
 jo.put_boolean("systemd", has_systemd);
 
 // What Run now needs on this OS (#2), and whether this host already has it.
-jo.put_object("tun", nb_tun_access(&build.join("nebula"), ""));
+jo.put_object("tun", nb_tun_access(&nb_engine_file(&build, "nebula"), ""));
 
 // Where Newbound's own web UI listens (#9): a loopback address means phones
 // and other members can't open it over the overlay. Read-only - no config writes.
@@ -236,7 +254,7 @@ if f.exists() {
       networks.push_object(jo2.clone());
       jo2.put_string("name", &name);
 // certificate lifetimes (#5): the page shows them and warns 30 days ahead
-let certbin = build.join("nebula-cert");
+let certbin = nb_engine_file(&build, "nebula-cert");
 jo2.put_string("ca_not_after", &nb_cert_not_after(&certbin, &f2.join("ca.crt")));
 jo2.put_string("host_not_after", &nb_cert_not_after(&certbin, &f2.join("host.crt")));
 

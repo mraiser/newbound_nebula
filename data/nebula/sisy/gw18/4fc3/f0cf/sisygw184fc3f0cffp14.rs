@@ -20,7 +20,7 @@ let _x = fs::create_dir_all(&memberhome);
 let memberstr = memberhome.canonicalize().unwrap().into_os_string().into_string().unwrap();
 
 let mut da = DataArray::new();
-da.push_string(&bin.join("nebula-cert").into_os_string().into_string().unwrap());
+da.push_string(&crate::nebula::nebula::info::nb_engine_file(&bin, "nebula-cert").into_os_string().into_string().unwrap());
 da.push_string("sign");
 da.push_string("-ca-crt");
 da.push_string(&(homestr.to_owned()+"/ca.crt"));

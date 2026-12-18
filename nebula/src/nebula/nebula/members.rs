@@ -36,7 +36,7 @@ if f.exists(){
       // expiry + fingerprint for the list (Phase 3); phones record them at
       // signing, peers added earlier get them from their cert
       if (!jo2.has("not_after") || !jo2.has("fingerprint")) && path.join("host.crt").exists() {
-        if let Ok(out) = std::process::Command::new(root.join("bin").join("nebula-cert"))
+        if let Ok(out) = std::process::Command::new(crate::nebula::nebula::info::nb_engine_file(&root.join("bin"), "nebula-cert"))
             .args(["print", "-json", "-path", &path.join("host.crt").display().to_string()]).output() {
           let s = String::from_utf8_lossy(&out.stdout).to_string();
           for key in ["notAfter", "fingerprint"] {
