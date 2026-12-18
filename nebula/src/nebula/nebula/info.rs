@@ -103,6 +103,69 @@ mod engine_file_tests {
   }
 }
 
+/// A network folder's owner ("local" when it holds the CA key, else the
+/// peer named in owner.txt) and its stored connection config. Err says, in
+/// plain words, what is missing or broken, so `info` can list the folder as
+/// incomplete instead of failing the whole page over one odd folder.
+pub fn nb_network_parts(dir: &Path) -> Result<(String, DataObject), String> {
+  let owner = if dir.join("ca.key").exists() { "local".to_string() }
+    else {
+      match fs::read_to_string(dir.join("owner.txt")) {
+        Ok(s) => s.trim().to_string(),
+        Err(_) => return Err("owner.txt and ca.key are both missing".to_string()),
+      }
+    };
+  let cj = fs::read_to_string(dir.join("connection.json"))
+    .map_err(|_| "connection.json is missing".to_string())?;
+  if !cj.trim_start().starts_with('{') { return Err("connection.json isn't valid".to_string()); }
+  let config = DataObject::try_from_string(&cj).map_err(|_| "connection.json isn't valid".to_string())?;
+  Ok((owner, config))
+}
+
+#[cfg(test)]
+mod network_parts_tests {
+  use super::nb_network_parts;
+  use std::fs;
+  fn heap() {
+    static INIT: std::sync::Once = std::sync::Once::new();
+    INIT.call_once(|| { ndata::init(); });
+  }
+  fn folder(tag: &str, files: &[(&str, &str)]) -> std::path::PathBuf {
+    let d = std::env::temp_dir().join(format!("nb-parts-{}-{}", tag, std::process::id()));
+    let _ = fs::remove_dir_all(&d);
+    fs::create_dir_all(&d).unwrap();
+    for (name, body) in files { fs::write(d.join(name), body).unwrap(); }
+    d
+  }
+  #[test] fn folder_missing_owner_and_key_is_incomplete() {
+    heap();
+    let d = folder("nokey", &[("ca.crt", "x"), ("connection.json", "{}")]);
+    assert_eq!(nb_network_parts(&d).err().unwrap(), "owner.txt and ca.key are both missing");
+    let _ = fs::remove_dir_all(&d);
+  }
+  #[test] fn folder_missing_or_bad_connection_is_incomplete() {
+    heap();
+    let d = folder("noconn", &[("ca.crt", "x"), ("ca.key", "x")]);
+    assert_eq!(nb_network_parts(&d).err().unwrap(), "connection.json is missing");
+    fs::write(d.join("connection.json"), "{not json").unwrap();
+    assert_eq!(nb_network_parts(&d).err().unwrap(), "connection.json isn't valid");
+    fs::write(d.join("connection.json"), "[1,2]").unwrap();
+    assert_eq!(nb_network_parts(&d).err().unwrap(), "connection.json isn't valid");
+    let _ = fs::remove_dir_all(&d);
+  }
+  #[test] fn complete_folders_read_owner_and_config() {
+    heap();
+    let d = folder("local", &[("ca.crt", "x"), ("ca.key", "x"), ("connection.json", "{\"port\":4242}")]);
+    let (owner, config) = nb_network_parts(&d).unwrap();
+    assert_eq!(owner, "local");
+    assert_eq!(config.get_int("port"), 4242);
+    fs::remove_file(d.join("ca.key")).unwrap();
+    fs::write(d.join("owner.txt"), " some-peer-uuid\n").unwrap();
+    assert_eq!(nb_network_parts(&d).unwrap().0, "some-peer-uuid");
+    let _ = fs::remove_dir_all(&d);
+  }
+}
+
 /// Is this process root (Unix) / elevated (Windows)? None when it can't tell.
 pub fn nb_is_root() -> Option<bool> {
   if cfg!(windows) {
@@ -317,11 +380,24 @@ if f.exists() {
   let _x = fs::create_dir_all(&home);
   let mut networks = DataArray::new();
   jo.put_array("networks", networks.clone());
-  for file in fs::read_dir(&home).unwrap() {
-    let f2 = file.unwrap();
-    let name = f2.file_name().into_string().unwrap();
+  // Folders that look like a network but can't be read: {name, problem}.
+  // One odd folder is listed here and skipped; it never fails the page.
+  let mut incomplete = DataArray::new();
+  jo.put_array("incomplete", incomplete.clone());
+  for f2 in fs::read_dir(&home).into_iter().flatten().flatten() {
+    let name = f2.file_name().to_string_lossy().into_owned();
     let f2 = f2.path();
     if f2.join("ca.crt").exists() {
+      let (owner, jo3) = match nb_network_parts(&f2) {
+        Ok(parts) => parts,
+        Err(problem) => {
+          let mut bad = DataObject::new();
+          bad.put_string("name", &name);
+          bad.put_string("problem", &problem);
+          incomplete.push_object(bad);
+          continue;
+        }
+      };
       let mut jo2 = DataObject::new();
       networks.push_object(jo2.clone());
       jo2.put_string("name", &name);
@@ -358,11 +434,7 @@ jo2.put_string("host_not_after", &nb_cert_not_after(&certbin, &f2.join("host.crt
       jo2.put_boolean("running", service_running || supervised || outside.is_some());
       jo2.put_boolean("boot", bootlist.contains(&name));
 
-      let owner;
-      if f2.join("ca.key").exists() { owner = "local".to_string(); }
-      else { owner = fs::read_to_string(f2.join("owner.txt")).unwrap().trim().to_owned(); }
       jo2.put_string("owner", &owner);
-      let jo3 = DataObject::from_string(&fs::read_to_string(f2.join("connection.json")).unwrap());
       jo2.put_object("config", jo3);
     }
   }
