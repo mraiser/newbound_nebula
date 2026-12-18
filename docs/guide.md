@@ -177,6 +177,7 @@ Other devices
 - `NEB-38` A peer without the Nebula app gets **Install on this peer**, and then **Reboot device**.
 - `NEB-39` A network this device joined has no **Members** tab, and says that members are managed by the owner.
 - `NEB-40` **Add member** refuses a peer that already has a different network with the same name, and changes nothing on it.
+- `NEB-41` **Save configuration** keeps the members-only inbound rule and the blocklist of removed members.
 
 ## Your data
 

@@ -641,6 +641,11 @@ function saveConfig(){
     use_yaml: $(ME).find('.f-useyaml').prop('checked')
   };
   if (d.use_yaml) d.yaml = $(ME).find('.f-yaml').val();
+  // the members-only rule and the blocklist aren't fields here: send the stored
+  // ones back, so a save never opens the network or unblocks a removed member
+  var cfg = S.networks[S.selected].config;
+  if (cfg.firewall !== undefined) d.firewall = cfg.firewall;
+  if (cfg.blocklist) d.blocklist = cfg.blocklist;
   busy('.saveconfigbutton', true);
   send_save_config(S.selected, d, function(result){
     busy('.saveconfigbutton', false);

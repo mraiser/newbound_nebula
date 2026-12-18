@@ -4,6 +4,16 @@ let home = root.join("networks").join(&servicename);
 let _x = fs::create_dir_all(&home);
 
 let mut config = config;
+// Keep the stored firewall mode and blocklist when the caller leaves them out
+// (see nb_kept_keys), in both modes, so they reach config.yml again when raw
+// YAML is off.
+if let Ok(s) = fs::read_to_string(home.join("connection.json")) {
+  if let Ok(stored) = DataObject::try_from_string(&s) {
+    for k in nb_kept_keys(&config.clone().keys(), &stored.clone().keys()) {
+      config.set_property(k, stored.get_property(k));
+    }
+  }
+}
 let f2 = home.join("config.yml");
 if config.get_boolean("use_yaml") {
   let _x = fs::write(f2, &config.get_string("yaml")).unwrap();

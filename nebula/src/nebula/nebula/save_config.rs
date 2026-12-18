@@ -3,6 +3,39 @@ use ndata::dataarray::DataArray;
 use flowlang::datastore::DataStore;
 use std::fs;
 
+/// The keys set_firewall and update_blocklist own: the members-only inbound
+/// rule and the removed members' certificates.
+pub const NB_POLICY_KEYS: [&str; 2] = ["firewall", "blocklist"];
+
+/// Which policy keys a save keeps from the stored connection.json: the ones
+/// the caller left out. The page's Save configuration sends only the Service
+/// and Lighthouse fields, so without this one save turned a members-only
+/// network back to `host: any` and unblocked every removed member. A caller
+/// that sends a key still wins (set_firewall "" and an empty blocklist clear).
+pub fn nb_kept_keys(given: &[String], stored: &[String]) -> Vec<&'static str> {
+  NB_POLICY_KEYS.iter().copied()
+    .filter(|k| !given.iter().any(|g| g == k) && stored.iter().any(|s| s == k))
+    .collect()
+}
+
+#[cfg(test)]
+mod kept_keys_tests {
+  use super::nb_kept_keys;
+  fn v(a: &[&str]) -> Vec<String> { a.iter().map(|s| s.to_string()).collect() }
+  #[test] fn page_save_keeps_firewall_and_blocklist() {
+    let page = v(&["host", "subnet", "ip_address", "port", "groups", "am_lighthouse", "public_address", "lighthouses", "hosts", "use_yaml"]);
+    assert_eq!(nb_kept_keys(&page, &v(&["host", "port", "firewall", "blocklist", "yaml"])), vec!["firewall", "blocklist"]);
+  }
+  #[test] fn caller_that_sends_them_wins() {
+    assert!(nb_kept_keys(&v(&["port", "firewall", "blocklist"]), &v(&["firewall", "blocklist"])).is_empty());
+    assert_eq!(nb_kept_keys(&v(&["firewall"]), &v(&["firewall", "blocklist"])), vec!["blocklist"]);
+  }
+  #[test] fn older_network_stays_open() {
+    assert!(nb_kept_keys(&v(&["port"]), &v(&["port", "hosts"])).is_empty());
+    assert!(nb_kept_keys(&v(&["port"]), &[]).is_empty());
+  }
+}
+
 pub fn execute(o: DataObject) -> DataObject {
     ::flowlang::rustcmd::guard(&o, &["servicename", "config"], || {
         let arg_0: String = o.get_string("servicename");
@@ -18,6 +51,16 @@ let home = root.join("networks").join(&servicename);
 let _x = fs::create_dir_all(&home);
 
 let mut config = config;
+// Keep the stored firewall mode and blocklist when the caller leaves them out
+// (see nb_kept_keys), in both modes, so they reach config.yml again when raw
+// YAML is off.
+if let Ok(s) = fs::read_to_string(home.join("connection.json")) {
+  if let Ok(stored) = DataObject::try_from_string(&s) {
+    for k in nb_kept_keys(&config.clone().keys(), &stored.clone().keys()) {
+      config.set_property(k, stored.get_property(k));
+    }
+  }
+}
 let f2 = home.join("config.yml");
 if config.get_boolean("use_yaml") {
   let _x = fs::write(f2, &config.get_string("yaml")).unwrap();

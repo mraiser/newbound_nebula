@@ -174,6 +174,21 @@ check('update_blocklist: refuses a non-fingerprint', r.get('status') == 'err')
 r = cmd('set_firewall', sid, servicename='t-qa', mode='everyone')
 check('set_firewall: refuses an unknown mode', r.get('status') == 'err')
 
+# ---- 10b. Save configuration keeps the member firewall and the blocklist (NEB-41) ----
+c = json.load(open(os.path.join(home, 'connection.json')))
+page = {k: c.get(k) for k in ('host', 'subnet', 'ip_address', 'port', 'groups', 'am_lighthouse', 'lighthouses')}
+page.update(public_address='', hosts=c.get('hosts', {}), use_yaml=False)  # an older page's payload: no firewall, no blocklist
+def saved(): return open(os.path.join(home, 'config.yml')).read(), json.load(open(os.path.join(home, 'connection.json')))
+cmd('save_config', sid, servicename='t-qa', config=page); y, c2 = saved()
+check('save_config: a save without firewall keeps groups [member]', y.count('groups: [member]') == 2 and c2.get('firewall') == 'member')
+check('save_config: a save without blocklist keeps it', fp in c2.get('blocklist', {}) and f'"{fp}"' in y)
+cmd('save_config', sid, servicename='t-qa', config=dict(page, use_yaml=True, yaml='# raw\n'))
+cmd('save_config', sid, servicename='t-qa', config=page); y, c2 = saved()
+check('save_config: raw YAML on and off again keeps both', y.count('groups: [member]') == 2 and f'"{fp}"' in y)
+cmd('save_config', sid, servicename='t-qa', config=dict(page, firewall='', blocklist={})); y, c2 = saved()
+check('save_config: a caller that sends firewall and blocklist still wins', 'groups: [member]' not in y and fp not in y)
+cmd('save_config', sid, servicename='t-qa', config=dict(page, firewall='member', blocklist=c['blocklist']))
+
 # ---- 11. old networks untouched ----
 old = [n for n in os.listdir(nets) if n in ('t-before', 't-after', 't-soon') and os.path.exists(os.path.join(nets, n, 'config.yml'))]
 same = True

@@ -21,7 +21,7 @@ The page also embeds `app:tokens`, `app:home` (the ⌂ button) and `peer.peer_se
 | `releases` | Lists Nebula releases from the GitHub API with `curl` (15 newest, 20 s limit). Drops drafts and keeps `.tar.gz` and `.zip` assets |
 | `install_release(url, version)` | `curl` to `bin/download.tgz` (`.zip` for a zip), `tar -xzf` (`tar -xf` for a zip) into `bin/`, checks that the engine file is there, writes `bin/version.txt`. Answers `OK` or `ERROR: …` |
 | `create_network(name, subnet, port)` | `nebula-cert ca -duration 87600h`, then signs this host (`X` → `1`, group `member`), then `save_config` |
-| `save_config(servicename, config)` | Renders `config.yml` from the fields and writes `connection.json`. With `use_yaml`, writes the given YAML as `config.yml` as it is, and keeps the flag and the YAML in `connection.json` |
+| `save_config(servicename, config)` | Renders `config.yml` from the fields and writes `connection.json`. With `use_yaml`, writes the given YAML as `config.yml` as it is, and keeps the flag and the YAML in `connection.json`. A `firewall` or `blocklist` the caller leaves out is kept from the stored `connection.json` |
 | `build_config(servicename)` | Rereads `connection.json` and renders again through `save_config` |
 | `port_status(port)` | Binds UDP `0.0.0.0:<port>` to see if it's free: `{bound, why}` |
 | `start(servicename)` | Spawns `bin/nebula -config <config.yml>` as a child process. See "Running a tunnel" |
@@ -277,5 +277,6 @@ Setup for every check unless it says otherwise: two disposable Newbound instance
 | `NEB-38` | Choose a peer without the app; **Install on this peer** | Installed and activated; **Reboot device** appears | *none* |
 | `NEB-39` | On B, open the joined network | No **Members** tab; the joined note | *none* |
 | `NEB-40` | Create `nebula2` on A and on B; on A, **Add member** B to `nebula2` | Refused in words before signing; B's `nebula2` files unchanged; no member on A. `join_network` called directly refuses too | Q `join_network: refuses …` (3 checks) |
+| `NEB-41` | On A's members-only network, **remove** a member; change **port**; **Save configuration**; **Sync mesh** | `config.yml` on A and B keeps `groups: [member]` and the fingerprint in `pki.blocklist` | Q `save_config: a save without …` (2 checks), `save_config: raw YAML on and off again keeps both`, `save_config: a caller that sends firewall and blocklist still wins` |
 
 Q covers the commands. The page and the dialogs have no automated test.
