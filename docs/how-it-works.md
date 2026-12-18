@@ -21,7 +21,7 @@ The page also embeds `app:tokens`, `app:home` (the ⌂ button) and `peer.peer_se
 | `releases` | Lists Nebula releases from the GitHub API with `curl` (15 newest, 20 s limit). Drops drafts and keeps `.tar.gz` and `.zip` assets |
 | `install_release(url, version)` | `curl` to `bin/download.tgz`, `tar -xzf` into `bin/`, writes `bin/version.txt`. Answers `OK` or `ERROR: …` |
 | `create_network(name, subnet, port)` | `nebula-cert ca -duration 87600h`, then signs this host (`X` → `1`, group `member`), then `save_config` |
-| `save_config(servicename, config)` | Renders `config.yml` from the fields and writes `connection.json`. With `use_yaml`, writes the given YAML as `config.yml` and nothing else |
+| `save_config(servicename, config)` | Renders `config.yml` from the fields and writes `connection.json`. With `use_yaml`, writes the given YAML as `config.yml` as it is, and keeps the flag and the YAML in `connection.json` |
 | `build_config(servicename)` | Rereads `connection.json` and renders again through `save_config` |
 | `port_status(port)` | Binds UDP `0.0.0.0:<port>` to see if it's free: `{bound, why}` |
 | `start(servicename)` | Spawns `bin/nebula -config <config.yml>` as a child process. See "Running a tunnel" |
@@ -218,7 +218,7 @@ App-wide: `start=` in `runtime/nebula/botd.properties` (empty by default), and t
 
 ## Limits and edge cases
 
-- `save_config` with `use_yaml` writes only `config.yml`, never `connection.json`. So the switch reads off after a reload, and the next render (save, `update_hosts`, `update_blocklist`, `set_firewall`, `build_config`) replaces the raw YAML.
+- With `use_yaml` on, `config.yml` is the raw YAML as it is. `update_hosts`, `update_blocklist` and `set_firewall` still store their values in `connection.json`, but they reach `config.yml` only after the switch is off again.
 - A device holds one network per name, and every device proposes `nebula1`. A peer that already has a different network of that name can't be added; the owner creates a network with another name. No command renames a network.
 - `start`, `add_phone` and `info` use `bin/nebula` and `bin/nebula-cert` without `.exe`. On Windows `start` and `add_phone` refuse with "not installed".
 - No command deletes a network or leaves one. No command renews a certificate. New CAs last 10 years. Member certs end with the CA (`nebula-cert`'s default).
@@ -259,7 +259,7 @@ Setup for every check unless it says otherwise: two disposable Newbound instance
 | `NEB-19` | Edit **port**; press Esc; then Ctrl+S | **unsaved changes**; Esc asks; Ctrl+S saves | *none* |
 | `NEB-20` | Add, edit, remove a lighthouse; save | `config.yml` `static_host_map` and `lighthouse.hosts` follow | *none* |
 | `NEB-21` | Turn on **this host is a lighthouse** | **public address (for phones)** appears | *none* |
-| `NEB-22` | Turn on raw YAML, write YAML, save | `config.yml` is that YAML | *none* |
+| `NEB-22` | Turn on raw YAML, write YAML, save; reload; **Sync mesh** | `config.yml` is that YAML; the switch is still on; the YAML survives the sync | Q `save_config: use_yaml …`, `update_hosts: the raw YAML stays …` (3 checks) |
 | `NEB-23` | On Linux with ufw on, open **Service** | Both rules, each with **Copy** | *none* |
 | `NEB-24` | Set `http_address=127.0.0.1`; open **Service** | The loopback note; the ufw web rule hidden | Q `info: http_address reported` |
 | `NEB-25` | On A, **Add member** B | B has `networks/<name>/` with `owner.txt`; mesh synced | *none* |

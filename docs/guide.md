@@ -149,7 +149,7 @@ Settings
 - `NEB-19` **Save configuration** is enabled only when something changed. Ctrl+S or ⌘S saves, and Esc asks before it discards unsaved changes.
 - `NEB-20` The **Lighthouses** tab adds, edits and removes lighthouses. The change applies when you save.
 - `NEB-21` **this host is a lighthouse (publicly reachable)** shows the **public address (for phones)** field.
-- `NEB-22` **Override the other tabs with raw YAML** saves the YAML you write as the network's configuration file.
+- `NEB-22` **Override the other tabs with raw YAML** saves the YAML you write as the network's configuration file. It stays on, and your YAML stays, after a reload or a **Sync mesh**.
 - `NEB-23` On Linux with the ufw firewall on, the **Service** tab shows the two ufw rules that phones and members need, each with **Copy**.
 - `NEB-24` When Newbound only listens on this computer (`localhost`), the **Service** tab says phones and members can't open its pages over the network.
 
@@ -193,7 +193,7 @@ Other devices
 - A removed member's certificate stays valid. The blocklist stops it, but a phone that already knows another phone's direct address may still reach it. Making a new network is the complete fix.
 - Phones don't receive the blocklist.
 - Changing **private ip address**, **private subnet** or **groups** on the **Service** tab doesn't change this device's certificate, which holds the real address and groups.
-- Raw YAML isn't remembered: when you open the network again, the switch is off, and **Sync mesh**, **remove** or the next save replace your YAML with the one the app makes.
+- With raw YAML on, your YAML is the configuration as it is: **Sync mesh** and **remove** keep their changes, but write them into the configuration only after you turn raw YAML off again.
 - The inbound rule allows only ping (ICMP) and TCP. Other traffic, such as UDP, is blocked unless you write your own YAML.
 - On Windows, **Run now** and **Add a phone** say the engine isn't installed. The app looks for `nebula` and `nebula-cert`, but the Windows release names them `nebula.exe` and `nebula-cert.exe`.
 - macOS has no background service: the tunnel runs in Terminal, or with Newbound running as root.

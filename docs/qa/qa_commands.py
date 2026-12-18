@@ -77,6 +77,21 @@ y = open(os.path.join(home, 'config.yml')).read()
 check('create_network: inbound rules are groups [member]', y.count('groups: [member]') == 2 and 'host: any\n' not in y.split('inbound:')[1])
 check('create_network: nebula -test accepts the config', nebula_test(os.path.join(home, 'config.yml')))
 
+# ---- 4b. raw YAML survives (NEB-22) ----
+yhome = os.path.join(nets, 't-qa-yaml'); shutil.rmtree(yhome, ignore_errors=True)
+yc = cmd('create_network', sid, name='t-qa-yaml', subnet='192.168.247.X/24', port='4261')
+raw = '# raw\npki:\n  ca: ca.crt\n'
+yc.pop('yaml', None); yc['use_yaml'] = True; yc['yaml'] = raw
+cmd('save_config', sid, servicename='t-qa-yaml', config=yc)
+cj = json.load(open(os.path.join(yhome, 'connection.json')))
+check('save_config: use_yaml writes connection.json with the flag and the YAML', cj.get('use_yaml') is True and cj.get('yaml') == raw)
+cmd('update_hosts', sid, servicename='t-qa-yaml', hosts={'192.168.247.2': ['10.0.0.2:4261']})
+check('update_hosts: the raw YAML stays config.yml', open(os.path.join(yhome, 'config.yml')).read() == raw)
+cj = json.load(open(os.path.join(yhome, 'connection.json'))); cj['use_yaml'] = False; cj.pop('yaml', None)
+cmd('save_config', sid, servicename='t-qa-yaml', config=cj)
+check('save_config: switch off renders the template again, with the stored map', '10.0.0.2:4261' in open(os.path.join(yhome, 'config.yml')).read())
+shutil.rmtree(yhome, ignore_errors=True)
+
 # ---- 5. add_phone refusals ----
 r = cmd('add_phone', sid, servicename='t-qa', device_name='QA phone', groups='', pubkey='')
 check('add_phone: no lighthouse -> refused with reason no_lighthouse', r.get('reason') == 'no_lighthouse', str(r))
