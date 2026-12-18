@@ -72,7 +72,10 @@ me.ready = function(){
 function peerName(id){
   if (id == null || id == 'local') return 'local';
   if (id == S.mypeerid) return S.mypeername;
-  return (document.peers && document.peers[id]) ? document.peers[id].name : id;
+  // peer_select keeps /peer/peers as an array of {id, name, connected}
+  var p = document.peers;
+  if (Array.isArray(p)) { for (var i = 0; i < p.length; i++) if (p[i] && p[i].id == id) return p[i].name || id; return id; }
+  return (p && p[id]) ? p[id].name : id;
 }
 
 // ---- home: engine + network list ----
