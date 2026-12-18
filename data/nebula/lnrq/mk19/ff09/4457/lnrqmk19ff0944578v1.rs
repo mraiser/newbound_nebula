@@ -20,7 +20,7 @@ if let Ok(s) = fs::read_to_string(home.join("info.json")) {
 }
 if fingerprint.is_empty() && home.join("host.crt").exists() {
   // members added before Phase 3 have no fingerprint on record: read the cert
-  if let Ok(out) = std::process::Command::new(root.join("bin").join("nebula-cert"))
+  if let Ok(out) = std::process::Command::new(crate::nebula::nebula::info::nb_engine_file(&root.join("bin"), "nebula-cert"))
       .args(["print", "-json", "-path", &home.join("host.crt").display().to_string()]).output() {
     let s = String::from_utf8_lossy(&out.stdout).to_string();
     if let Some(i) = s.find("\"fingerprint\":\"") {
