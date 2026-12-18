@@ -13,6 +13,8 @@ jo.put_boolean("systemd", has_systemd);
 
 // What Run now needs on this OS (#2), and whether this host already has it.
 jo.put_object("tun", nb_tun_access(&nb_engine_file(&build, "nebula"), ""));
+// This instance's release platform, for the page's platform pick.
+jo.put_string("platform", &nb_release_platform());
 
 // Where Newbound's own web UI listens (#9): a loopback address means phones
 // and other members can't open it over the overlay. Read-only - no config writes.

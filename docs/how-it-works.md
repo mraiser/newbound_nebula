@@ -17,7 +17,7 @@ The page also embeds `app:tokens`, `app:home` (the ⌂ button) and `peer.peer_se
 
 | Command | Does |
 |---|---|
-| `info` | Engine version, OS facts (`tun`, `systemd`, `ufw`, `http_address`, `http_port`) and every network with its state and `connection.json` |
+| `info` | Engine version, OS facts (`tun`, `platform`, `systemd`, `ufw`, `http_address`, `http_port`) and every network with its state and `connection.json` |
 | `releases` | Lists Nebula releases from the GitHub API with `curl` (15 newest, 20 s limit). Drops drafts and keeps `.tar.gz` and `.zip` assets |
 | `install_release(url, version)` | `curl` to `bin/download.tgz` (`.zip` for a zip), `tar -xzf` (`tar -xf` for a zip) into `bin/`, checks that the engine file is there, writes `bin/version.txt`. Answers `OK` or `ERROR: …` |
 | `create_network(name, subnet, port)` | `nebula-cert ca -duration 87600h`, then signs this host (`X` → `1`, group `member`), then `save_config` |
@@ -47,7 +47,7 @@ Commands that return an object put the verdict in `data.status` (`ok`/`err`) and
 
 1. **Check for updates** calls `releases` on the device. If that fails, the browser fetches `https://api.github.com/repos/slackhq/nebula/releases` itself, with a 10 s limit. If that fails too, the page shows the error and the **Install from URL** box.
 2. Pre-releases are left out. The platform list is every asset named `nebula-<platform>.tar.gz` or `.zip`.
-3. The preselected platform comes from the installed file name in `version.txt`, or else from `tun.os` and `tun.arch` (`x86_64` → `amd64`, `aarch64` → `arm64`, `arm` → `arm-7`; macOS → `darwin`). A different choice warns, and installing it asks to confirm.
+3. The preselected platform is `info.platform`: the device's build target (`x86_64` → `amd64`, `aarch64` → `arm64`, macOS → `darwin`, mips and ppc64 with their endianness). On 32-bit ARM it asks `uname -m`: `armv6*` → `arm-6` (Pi Zero, Pi 1), `armv5*` → `arm-5`, anything else → `arm-7`, so a 32-bit Raspberry Pi OS on a 64-bit Pi gets `arm-7`, not `arm64`. A device from before `info.platform` falls back to the installed file name in `version.txt`, then `tun.os` and `tun.arch`. A different choice warns, and installing it asks to confirm.
 4. `install_release` downloads and unpacks. The page then rereads `info`: on Linux, if `tun.ready` is false, it says the new engine needs `setcap` again.
 
 ## Creating a network
@@ -239,7 +239,7 @@ Setup for every check unless it says otherwise: two disposable Newbound instance
 |---|---|---|---|
 | `NEB-01` | Open the app with and without an engine; press **Refresh** | Version and file name, or "not installed" | *none* |
 | `NEB-02` | Press **Check for updates**; repeat with the device offline | Releases listed, no pre-releases; offline, the browser's list | *none* |
-| `NEB-03` | Choose another **platform**; press **Install** | Warning; a confirm before installing | *none* |
+| `NEB-03` | Press **Check for updates**, on a PC and on a 32-bit Raspberry Pi OS; choose another **platform**; press **Install** | **platform** starts on this device's build (`linux-arm-7` on 32-bit Pi OS, `linux-arm-6` on a Pi Zero); warning; a confirm before installing | Unit `platform_tests` |
 | `NEB-04` | Install a release; on Windows, then **Run now** and **Add a phone** | `bin/nebula`, `bin/nebula-cert`, `version.txt` (`.exe` on Windows); the panel shows it; Windows finds the engine. A release without the engine says so | Unit `engine_file_names` |
 | `NEB-05` | Paste a release URL; press **Install from URL** | Installed as "custom (…)" | *none* |
 | `NEB-06` | Open the app with no engine | **New network** is off with a hint | *none* |

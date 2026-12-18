@@ -22,6 +22,76 @@ pub fn nb_engine_file(bin: &Path, name: &str) -> std::path::PathBuf {
   bin.join(format!("{}{}", name, std::env::consts::EXE_SUFFIX))
 }
 
+/// This instance's nebula release platform, as in the release asset names
+/// (nebula-<platform>.tar.gz or .zip): linux-amd64, linux-arm64, linux-arm-7,
+/// darwin, windows-amd64, ... From the build target, which is the userland
+/// Newbound runs in: Raspberry Pi OS 32-bit on a 64-bit Pi gets an arm-*
+/// build, not arm64. 32-bit ARM also asks `uname -m` which ARM it is.
+pub fn nb_release_platform() -> String {
+  let arm = if std::env::consts::ARCH == "arm" {
+    let m = std::process::Command::new("uname").arg("-m").output()
+      .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
+    nb_arm_level(&m)
+  } else { "" };
+  nb_platform_for(std::env::consts::OS, std::env::consts::ARCH, cfg!(target_endian = "little"), arm)
+}
+
+/// The release's arm-N for a 32-bit ARM machine (`uname -m`): armv5* and
+/// armv6* (Pi Zero, Pi 1) get their own builds; armv7l, armv8l and an
+/// aarch64 kernel under a 32-bit OS run arm-7.
+pub fn nb_arm_level(machine: &str) -> &'static str {
+  let m = machine.to_lowercase();
+  if m.starts_with("armv5") { "arm-5" } else if m.starts_with("armv6") { "arm-6" } else { "arm-7" }
+}
+
+/// The platform name for an OS/arch (std::env::consts names).
+pub fn nb_platform_for(os: &str, arch: &str, little_endian: bool, arm: &str) -> String {
+  if os == "macos" { return "darwin".to_string(); }
+  let a = match arch {
+    "x86_64" => "amd64".to_string(),
+    "aarch64" => "arm64".to_string(),
+    "x86" => "386".to_string(),
+    "arm" => if arm.is_empty() { "arm-7".to_string() } else { arm.to_string() },
+    "mips" | "mips64" => if little_endian { format!("{}le", arch) } else { arch.to_string() },
+    "powerpc64" => if little_endian { "ppc64le".to_string() } else { "ppc64".to_string() },
+    "loongarch64" => "loong64".to_string(),
+    other => other.to_string(),
+  };
+  format!("{}-{}", os, a)
+}
+
+#[cfg(test)]
+mod platform_tests {
+  use super::{nb_platform_for, nb_arm_level};
+  #[test] fn desktops() {
+    assert_eq!(nb_platform_for("linux", "x86_64", true, ""), "linux-amd64");
+    assert_eq!(nb_platform_for("windows", "x86_64", true, ""), "windows-amd64");
+    assert_eq!(nb_platform_for("windows", "aarch64", true, ""), "windows-arm64");
+    assert_eq!(nb_platform_for("macos", "aarch64", true, ""), "darwin");
+    assert_eq!(nb_platform_for("freebsd", "x86_64", true, ""), "freebsd-amd64");
+  }
+  #[test] fn raspberry_pi() {
+    // 64-bit Raspberry Pi OS
+    assert_eq!(nb_platform_for("linux", "aarch64", true, ""), "linux-arm64");
+    // 32-bit Raspberry Pi OS: on a Pi 2/3/4/5 (also with a 64-bit kernel), and on a Pi Zero/1
+    assert_eq!(nb_platform_for("linux", "arm", true, nb_arm_level("armv7l")), "linux-arm-7");
+    assert_eq!(nb_platform_for("linux", "arm", true, nb_arm_level("aarch64")), "linux-arm-7");
+    assert_eq!(nb_platform_for("linux", "arm", true, nb_arm_level("armv8l")), "linux-arm-7");
+    assert_eq!(nb_platform_for("linux", "arm", true, nb_arm_level("armv6l")), "linux-arm-6");
+    assert_eq!(nb_platform_for("linux", "arm", true, nb_arm_level("armv5tel")), "linux-arm-5");
+    assert_eq!(nb_platform_for("linux", "arm", true, nb_arm_level("")), "linux-arm-7");
+  }
+  #[test] fn others() {
+    assert_eq!(nb_platform_for("linux", "x86", true, ""), "linux-386");
+    assert_eq!(nb_platform_for("linux", "mips", false, ""), "linux-mips");
+    assert_eq!(nb_platform_for("linux", "mips", true, ""), "linux-mipsle");
+    assert_eq!(nb_platform_for("linux", "mips64", true, ""), "linux-mips64le");
+    assert_eq!(nb_platform_for("linux", "powerpc64", true, ""), "linux-ppc64le");
+    assert_eq!(nb_platform_for("linux", "riscv64", true, ""), "linux-riscv64");
+    assert_eq!(nb_platform_for("linux", "loongarch64", true, ""), "linux-loong64");
+  }
+}
+
 #[cfg(test)]
 mod engine_file_tests {
   use super::nb_engine_file;
@@ -162,6 +232,8 @@ jo.put_boolean("systemd", has_systemd);
 
 // What Run now needs on this OS (#2), and whether this host already has it.
 jo.put_object("tun", nb_tun_access(&nb_engine_file(&build, "nebula"), ""));
+// This instance's release platform, for the page's platform pick.
+jo.put_string("platform", &nb_release_platform());
 
 // Where Newbound's own web UI listens (#9): a loopback address means phones
 // and other members can't open it over the overlay. Read-only - no config writes.

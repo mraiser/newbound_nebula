@@ -134,10 +134,13 @@ function renderNetworks(list){
 // ---- engine: release check + install ----
 // Release listing prefers the server (no browser CORS or connectivity
 // assumptions); falls back to fetching from the browser, then to a URL box.
-// This instance's release platform (#16): the one in the installed tarball's
-// name, else derived from the OS/arch the instance reports. Never a guess
-// from the browser - the engine runs on the instance, not here.
+// This instance's release platform (#16): the one the instance reports
+// (info.platform: its build target, with 32-bit ARM's arm-5/6/7 and the
+// mips endianness worked out), else the one in the installed tarball's
+// name, else derived from the OS/arch (instances from before info.platform).
+// Never a guess from the browser - the engine runs on the instance, not here.
 function thisPlatform(d){
+  if (d.platform) return d.platform;
   var m = (d.binary_name || '').match(/^nebula-(.+?)\.(tar\.gz|zip)$/);
   if (m) return m[1];
   var t = d.tun || {};
