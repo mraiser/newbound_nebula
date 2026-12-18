@@ -66,6 +66,8 @@ On a computer with systemd, the **Service** tab also has **Installed as systemd 
 
 This device signs a certificate, sends it to the peer over the Newbound connection, and the peer joins at once. Then the app runs **Sync mesh** by itself, so every member learns the new member's address. On the new member, open the Nebula app and press **Run now** there.
 
+A device can be in only one network of each name. If the peer already has a different network with this name (its own `nebula1`, say), the app says so and changes nothing on it. Create a network with another name to add that peer.
+
 ### Keep members connected
 
 Press **Sync mesh** on the **Members** tab when a member's address may have changed, or when a member was offline. It collects every member's addresses through Newbound and sends the full list to all of them. It also sends the list of removed members.
@@ -174,6 +176,7 @@ Other devices
 - `NEB-37` **Select Peer** at the top right makes the whole app work on a connected peer.
 - `NEB-38` A peer without the Nebula app gets **Install on this peer**, and then **Reboot device**.
 - `NEB-39` A network this device joined has no **Members** tab, and says that members are managed by the owner.
+- `NEB-40` **Add member** refuses a peer that already has a different network with the same name, and changes nothing on it.
 
 ## Your data
 
@@ -206,6 +209,7 @@ Other devices
 | "Could not reach api.github.com" | Paste a release URL and press **Install from URL**. |
 | **Add member** is disabled | Connect the device in **Peers** first. |
 | "Signed, but the peer could not join" | Check that the peer is connected and has the Nebula app, then add it again. |
+| "… already has its own network called …" or "… is already in a different network called …" | That peer already has a network with this name. Create a network with another name on this device, then add the peer to it. |
 | "Mesh synced with problems" | The message names the members it couldn't reach. Press **Sync mesh** again when they're online. |
 | **Add a phone** says to add a lighthouse | Add a lighthouse with a public address, or mark this device as one and type its public address. Save, then try again. |
 | A phone joins but can't open Newbound | Open "Firewall: ufw is on" on the **Service** tab and run both rules. If the page says Newbound only listens on this computer, set `http_address=0.0.0.0` in `config.properties` and restart Newbound. |

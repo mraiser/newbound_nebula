@@ -126,6 +126,23 @@ check('members: modes recorded (a, b2)', sorted(p.get('mode') for p in phones) =
 r = cmd('add_member', sid, servicename='t-qa', peer='qa-peer-uuid', ipaddress='192.168.248.9/24', groups='family')
 check('add_member: member group added on member-firewall network', r.get('groups') == 'member,family', str(r.get('groups')))
 
+# ---- 9b. join_network never overwrites a same-name network (NEB-40) ----
+jn = dict(servicename='t-qa', subnet='192.168.248.X/24', ipaddress='192.168.248.9/24', port='4260', owner='qa-owner',
+          ca_crt=r['ca_crt'], host_crt=r['host_crt'], host_key=r['host_key'], lighthouses={}, groups='')
+before = {f: open(os.path.join(home, f)).read() for f in ('ca.crt', 'host.crt', 'host.key')}
+j = cmd('join_network', sid, **jn)
+check('join_network: refuses a network this device owns (name_taken_own), files unchanged',
+      j.get('reason') == 'name_taken_own' and before == {f: open(os.path.join(home, f)).read() for f in before}, str(j)[:150])
+other = os.path.join(nets, 't-qa-jother'); os.makedirs(other, exist_ok=True)
+open(os.path.join(other, 'ca.crt'), 'w').write('-----BEGIN NEBULA CERTIFICATE-----\nnot this CA\n-----END NEBULA CERTIFICATE-----\n')
+j = cmd('join_network', sid, **dict(jn, servicename='t-qa-jother'))
+check('join_network: refuses a different network of that name (name_taken)', j.get('reason') == 'name_taken' and not os.path.exists(os.path.join(other, 'host.key')), str(j)[:150])
+same = os.path.join(nets, 't-qa-jsame'); os.makedirs(same, exist_ok=True)
+shutil.copy(os.path.join(home, 'ca.crt'), os.path.join(same, 'ca.crt'))
+j = cmd('join_network', sid, **dict(jn, servicename='t-qa-jsame'))
+check('join_network: the same network again joins', j.get('status') != 'err' and open(os.path.join(same, 'host.crt')).read() == r['host_crt'], str(j)[:150])
+shutil.rmtree(other, ignore_errors=True); shutil.rmtree(same, ignore_errors=True)
+
 # ---- 10. Remove -> blocklist ----
 pid = [k for k, v in m.items() if v.get('name') == 'QA phone A'][0]
 fp = m[pid]['fingerprint']

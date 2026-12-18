@@ -915,6 +915,17 @@ $(ME).find('.addmemberbutton').click(function(){
       var subnet = $(ME).find('.f-subnet').val() || cfg.subnet;
       var port = $(ME).find('.f-port').val() || cfg.port;
       var owner = S.peer ? S.peer : S.mypeerid;
+      status('Checking ' + peerName(target) + '…', 'busy');
+      // A device holds one network per name, and every device proposes
+      // nebula1: don't sign for a join that would be refused (join_network
+      // refuses it too, so its certificates are never overwritten).
+      send_info(function(ri){
+      var clash = null, ro = outcome(ri);
+      if (!ro.ok) return status('Couldn’t check ' + peerName(target) + ', so nothing was signed: ' + ro.msg, 'err');
+      if (ri.data && ri.data.networks)
+        ri.data.networks.forEach(function(n){ if (n.name == servicename && n.owner != owner) clash = n; });
+      if (clash) return status(peerName(target) + (clash.owner == 'local' ? ' already has its own network called ' : ' is already in a different network called ') +
+        servicename + '. Adding it would overwrite that network’s certificates, so nothing was changed. Create a network with another name to add ' + peerName(target) + '.', 'err');
       status('Signing a certificate for ' + peerName(target) + '…', 'busy');
       send_add_member(servicename, target, data.ip_address, data.groups || '', function(result){
         var o = outcome(result);
@@ -936,6 +947,7 @@ $(ME).find('.addmemberbutton').click(function(){
           }, S.peer);
         }, target);
       }, S.peer);
+      }, target);
     }
   });
 });

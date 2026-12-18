@@ -105,8 +105,9 @@ The systemd path renders `_ASSETS/service.txt` (`ExecStart=<root>/bin/nebula -co
 
 The page does this in steps, from the owner's page:
 
+0. `info` on the peer: when the peer already has a network of that name that isn't this one (its own, or one from another owner), the page stops there and signs nothing.
 1. `add_member` on the owner: signs `members/<peer>/host.crt` and `host.key` with the CA. On a `firewall=member` network it adds `member` to the groups. On a failed signing it removes the folder. It writes `info.json` (`ip_address`, `groups`) and returns the CA cert, the member cert and the member key.
-2. `join_network` on the peer (`send_join_network(…, target)`): writes `ca.crt`, `host.crt`, `host.key`, `owner.txt` (the owner's peer id) and a config with the lighthouses from the page.
+2. `join_network` on the peer (`send_join_network(…, target)`): writes `ca.crt`, `host.crt`, `host.key`, `owner.txt` (the owner's peer id) and a config with the lighthouses from the page. It refuses, and changes nothing, when `networks/<name>/` holds a `ca.key` (reason `name_taken_own`: the peer owns a network of that name) or a different `ca.crt` (reason `name_taken`). The same network again (the same `ca.crt`) is fine.
 3. `members` again, then `syncMesh(quiet)`.
 
 The member key passes through the owner's browser page on its way to the peer. The page proposes the lowest host number from 2 that no member, lighthouse or this host uses. `add_member` doesn't check the address.
@@ -218,7 +219,7 @@ App-wide: `start=` in `runtime/nebula/botd.properties` (empty by default), and t
 ## Limits and edge cases
 
 - `save_config` with `use_yaml` writes only `config.yml`, never `connection.json`. So the switch reads off after a reload, and the next render (save, `update_hosts`, `update_blocklist`, `set_firewall`, `build_config`) replaces the raw YAML.
-- `join_network` writes into `networks/<name>/` without checking whether the peer already has a network of that name. A peer that owns its own `nebula1` and joins another device's `nebula1` gets its certs overwritten, and keeps its old `ca.key`.
+- A device holds one network per name, and every device proposes `nebula1`. A peer that already has a different network of that name can't be added; the owner creates a network with another name. No command renames a network.
 - `start`, `add_phone` and `info` use `bin/nebula` and `bin/nebula-cert` without `.exe`. On Windows `start` and `add_phone` refuse with "not installed".
 - No command deletes a network or leaves one. No command renews a certificate. New CAs last 10 years. Member certs end with the CA (`nebula-cert`'s default).
 - The **Service** fields `ip_address`, `subnet` and `groups` don't re-sign the host cert.
@@ -276,5 +277,6 @@ Setup for every check unless it says otherwise: two disposable Newbound instance
 | `NEB-37` | Choose B in **Select Peer** | B's engine and networks; the crumb names B | *none* |
 | `NEB-38` | Choose a peer without the app; **Install on this peer** | Installed and activated; **Reboot device** appears | *none* |
 | `NEB-39` | On B, open the joined network | No **Members** tab; the joined note | *none* |
+| `NEB-40` | Create `nebula2` on A and on B; on A, **Add member** B to `nebula2` | Refused in words before signing; B's `nebula2` files unchanged; no member on A. `join_network` called directly refuses too | Q `join_network: refuses …` (3 checks) |
 
 Q covers the commands. The page and the dialogs have no automated test.
