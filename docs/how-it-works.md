@@ -121,6 +121,7 @@ The member key passes through the owner's browser page on its way to the peer. T
    - `endpoints(name, owner)` on the member: the member's outbound address, and the address it recorded for the owner.
 3. `update_hosts(name, map)` on every member and on the owner. `save_config` writes the map into `static_host_map`.
 4. `pushPolicy`: `update_blocklist` (when the list isn't empty) and `set_firewall` (when the network has a mode) on every member.
+   On one member they run one after the other, because both rewrite its `connection.json` and `config.yml`. Members run at the same time.
 
 Failures are collected per peer and shown in one message.
 
