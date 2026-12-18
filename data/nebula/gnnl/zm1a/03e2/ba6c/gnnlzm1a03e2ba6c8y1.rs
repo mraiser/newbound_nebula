@@ -20,13 +20,25 @@ if let Ok(sock) = UdpSocket::bind("0.0.0.0:0") {
   }
 }
 
+// A host behind a port-forward (for example a second member on the owner's
+// public IP, which already uses the network's port) can name the public
+// endpoint others should dial: public_address in its connection.json, "ip"
+// or "ip:port" (the same field a lighthouse uses). Sync mesh then puts it in
+// every member's static_host_map, so members behind port-changing NATs can
+// reach this host the way they reach a forwarded owner.
+let pubaddr = conn.try_get_string("public_address").unwrap_or_default().trim().to_string();
+if !pubaddr.is_empty() {
+  let ep = if pubaddr.contains(':') { pubaddr } else { format!("{}:{}", pubaddr, port) };
+  list.push_string(&ep);
+}
+
 // What this instance has OBSERVED for the asked-about peer: the source
 // address the platform recorded on that peer's user record when its
 // encrypted peer connection was made. That is the peer's public face from
 // here - exactly what a lighthouse would have told us.
 let mut observed = "".to_string();
 if observe != "" {
-  let users = crate::API.security.security.users();
+  let users = crate::api::security::security::users();
   if users.has(&observe) {
     let u = users.get_object(&observe);
     if u.has("address") { observed = u.get_string("address"); }

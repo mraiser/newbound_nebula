@@ -3,49 +3,10 @@ use flowlang::datastore::DataStore;
 use crate::nebula::nebula::start::NEBULA_CHILDREN;
 
 pub fn execute(o: DataObject) -> DataObject {
-    use std::panic;
-    for p in ["servicename"] {
-        if !o.has(p) {
-            let mut e = DataObject::new();
-            e.put_string("status", "err");
-            e.put_string("msg", &format!("missing required parameter: {}", p));
-            let mut result_obj = DataObject::new();
-            result_obj.put_object("a", e);
-            return result_obj;
-        }
-    }
-    let ax = panic::catch_unwind(panic::AssertUnwindSafe(|| {
+    ::flowlang::rustcmd::guard(&o, &["servicename"], || {
         let arg_0: String = o.get_string("servicename");
         stop(arg_0)
-    }));
-    match ax {
-        Ok(ax) => {
-            let mut result_obj = DataObject::new();
-    result_obj.put_object("a", ax);
-            result_obj
-        }
-        Err(err) => {
-            let mut err_obj = DataObject::new();
-            err_obj.put_string("status", "err");
-
-            let msg = if let Some(s) = err.downcast_ref::<&str>() {
-                s.to_string()
-            } else if let Some(s) = err.downcast_ref::<String>() {
-                s.clone()
-            } else {
-                "Unknown panic occurred".to_string()
-            };
-
-            err_obj.put_string("msg", &msg);
-            // Wrapped in the same `a` envelope a successful return uses.
-            // Unwrapped, callers that unpack the envelope (newbound's
-            // format_result, for one) report an opaque 500 — "Not an object:
-            // DString(\"err\")" — instead of this message.
-            let mut result_obj = DataObject::new();
-            result_obj.put_object("a", err_obj);
-            result_obj
-        }
-    }
+    })
 }
 
 pub fn stop(servicename: String) -> DataObject {
@@ -65,9 +26,17 @@ if g.has("nebulaservices") {
   if g.has(&servicename) { g.get_object(&servicename).put_boolean("running", false); }
 }
 o.put_string("status", "ok");
+// A tunnel started outside Newbound (macOS: sudo nebula in Terminal) may run
+// as root, so Newbound can't stop it - say where it can be stopped instead.
+let netdir = DataStore::new().root.parent().unwrap().join("runtime").join("nebula").join("networks").join(&servicename);
+let outside = if was { None } else { crate::nebula::nebula::info::nb_outside_pid(&netdir) };
 if was {
   println!("STOPPED nebula network {}", &servicename);
   o.put_string("msg", &format!("{} stopped", servicename));
+} else if let Some(pid) = outside {
+  o.put_string("status", "err");
+  o.put_boolean("outside", true);
+  o.put_string("msg", &format!("{} was started outside Newbound (process {}), so Newbound can't stop it. Stop it where it was started: in its Terminal window, press Ctrl+C.", servicename, pid));
 } else {
   o.put_string("msg", &format!("{} was not running as a supervised process", servicename));
 }

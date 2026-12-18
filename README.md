@@ -8,6 +8,8 @@ Newbound peer you have admin access to — from one UI. **No publicly
 accessible lighthouse is required**: members discover each other over
 Newbound's own encrypted peer network (see "The peer mesh" below).
 
+Docs: [user guide](docs/guide.md) · [how it works](docs/how-it-works.md).
+
 ## Install
 
 Only your **first** instance touches git — rolling the app out to the rest
@@ -62,6 +64,15 @@ Open the Nebula app:
 
 All nebula commands are admin-only: they manage keys, spawn processes,
 and (on the legacy path) shell out to `sudo systemctl`.
+
+## Alerts
+
+On a Newbound with Alerts (mraiser/newbound#76), Settings → Alerts has
+**A network stopped by itself** (off until you turn it on): when a network's
+nebula engine exits on its own after running a while, so this computer is
+off that network. Not when you press Stop, and not when it fails to start
+(the page says so already). The kind is declared in
+`data/nebula/_ASSETS/alerts.json`. An older Newbound: nothing changes.
 
 ## The peer mesh — no public lighthouse needed
 
