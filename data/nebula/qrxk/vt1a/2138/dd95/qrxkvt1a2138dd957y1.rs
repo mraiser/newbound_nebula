@@ -5,7 +5,7 @@
 let nbdir = DataStore::new().root.parent().unwrap().to_owned();
 let root = nbdir.join("runtime").join("nebula");
 let home = root.join("networks").join(&servicename);
-let certbin = root.join("bin").join("nebula-cert");
+let certbin = crate::nebula::nebula::info::nb_engine_file(&root.join("bin"), "nebula-cert");
 
 let device_name = device_name.trim().to_string();
 if device_name.is_empty() { return nb_err("Give the phone a name first.", "bad_name"); }

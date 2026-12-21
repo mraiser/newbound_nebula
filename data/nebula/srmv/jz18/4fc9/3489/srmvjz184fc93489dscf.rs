@@ -10,7 +10,7 @@ let homestr = home.canonicalize().unwrap().into_os_string().into_string().unwrap
 // CA keypair, written straight into the network folder: the CA key never
 // exists anywhere else.
 let mut sa = DataArray::new();
-sa.push_string(&bin.join("nebula-cert").into_os_string().into_string().unwrap());
+sa.push_string(&crate::nebula::nebula::info::nb_engine_file(&bin, "nebula-cert").into_os_string().into_string().unwrap());
 sa.push_string("ca");
 sa.push_string("-name");
 sa.push_string(&name);
@@ -34,7 +34,7 @@ if s != "".to_string() {
 // This host's own cert, signed by the new CA.
 let ip_address = subnet.replace("X", "1");
 let mut sa = DataArray::new();
-sa.push_string(&bin.join("nebula-cert").into_os_string().into_string().unwrap());
+sa.push_string(&crate::nebula::nebula::info::nb_engine_file(&bin, "nebula-cert").into_os_string().into_string().unwrap());
 sa.push_string("sign");
 sa.push_string("-ca-crt");
 sa.push_string(&(homestr.to_owned()+"/ca.crt"));

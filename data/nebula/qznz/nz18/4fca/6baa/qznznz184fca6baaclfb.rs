@@ -4,6 +4,16 @@ let home = root.join("networks").join(&servicename);
 let _x = fs::create_dir_all(&home);
 
 let mut config = config;
+// Keep the stored firewall mode and blocklist when the caller leaves them out
+// (see nb_kept_keys), in both modes, so they reach config.yml again when raw
+// YAML is off.
+if let Ok(s) = fs::read_to_string(home.join("connection.json")) {
+  if let Ok(stored) = DataObject::try_from_string(&s) {
+    for k in nb_kept_keys(&config.clone().keys(), &stored.clone().keys()) {
+      config.set_property(k, stored.get_property(k));
+    }
+  }
+}
 let f2 = home.join("config.yml");
 if config.get_boolean("use_yaml") {
   let _x = fs::write(f2, &config.get_string("yaml")).unwrap();
@@ -62,9 +72,12 @@ else {
   let s = "pki:\n  ca: ".to_string()+path+"/ca.crt\n  cert: "+path+"/host.crt\n  key: "+path+"/host.key\n"+(&blocklist)+"static_host_map:\n"+(&shm)+"lighthouse:\n  am_lighthouse: "+(&config.get_boolean("am_lighthouse").to_string())+"\n  interval: 60\n  hosts:\n"+(&hosts)+"listen:\n  host: "+(&config.get_string("host"))+"\n  port: "+(&config.get_string("port"))+"\npunchy:\n  punch: true\n  respond: true\ntun:\n  dev: "+(&servicename)+"\n  drop_local_broadcast: false\n  drop_multicast: false\n  tx_queue: 500\n  mtu: 1300\n  routes:\n  unsafe_routes:\nlogging:\n  level: info\n  format: text\nfirewall:\n  conntrack:\n    tcp_timeout: 120h\n    udp_timeout: 3m\n    default_timeout: 10m\n    max_connections: 100000\n  outbound:\n    - port: any\n      proto: any\n      host: any\n  inbound:\n    - port: any\n      proto: icmp\n      "+who+"\n    - port: any\n      proto: tcp\n      "+who+"\n";
   let _x = fs::write(&f2, &s).unwrap();
   config.put_string("yaml", &s);
-
-  let f2 = home.join("connection.json");
-  let _x = fs::write(f2, &config.to_string()).unwrap();
 }
+
+// Both modes keep connection.json. With use_yaml on it holds the flag and
+// the raw YAML, so a reload shows the switch on and later renders
+// (update_hosts, update_blocklist, set_firewall, build_config) keep the YAML.
+let f2 = home.join("connection.json");
+let _x = fs::write(f2, &config.to_string()).unwrap();
 
 config

@@ -22,7 +22,7 @@ pub fn start(servicename: String) -> DataObject {
 let store = DataStore::new().root;
 let nbdir = store.parent().unwrap().to_owned();
 let root = nbdir.join("runtime").join("nebula");
-let bin = root.join("bin").join("nebula");
+let bin = crate::nebula::nebula::info::nb_engine_file(&root.join("bin"), "nebula");
 let confpath = root.join("networks").join(&servicename).join("config.yml");
 
 let mut o = DataObject::new();
@@ -66,6 +66,16 @@ if g.get_boolean("running") {
   return o;
 }
 
+// A tunnel started outside Newbound (macOS: sudo nebula in Terminal) already
+// holds the interface and the port, so a second copy could only fail.
+if let Some(pid) = crate::nebula::nebula::info::nb_outside_pid(&root.join("networks").join(&servicename)) {
+  o.put_string("status", "ok");
+  o.put_boolean("already", true);
+  o.put_boolean("outside", true);
+  o.put_string("msg", &format!("{} is already running. It was started outside Newbound (process {}).", servicename, pid));
+  return o;
+}
+
 let config = confpath.canonicalize().unwrap().display().to_string();
 let cmd = Command::new(&bin.canonicalize().unwrap().display().to_string())
   .args(["-config", &config])
@@ -86,7 +96,7 @@ g.put_string("log", "");
 
 // Both output streams echo to the Newbound log AND keep a bounded tail in
 // the globals, so failures have something honest to show.
-fn tail_reader(mut stream: impl Read, mut g: DataObject, servicename: String, last: bool) {
+fn tail_reader(mut stream: impl Read, mut g: DataObject, servicename: String, last: bool, pid: u32, began: std::time::Instant) {
   let mut buf: [u8; 1024] = [0; 1024];
   loop {
     let n = match stream.read(&mut buf) { Ok(n) => n, Err(_) => 0 };
@@ -105,19 +115,38 @@ fn tail_reader(mut stream: impl Read, mut g: DataObject, servicename: String, la
   if last {
     println!("nebula network {} exited", &servicename);
     g.put_boolean("running", false);
+    // Newbound's Alerts ("nebula.stopped", off until switched on in
+    // Settings -> Alerts). Not when Stop ended it (stop takes it out of the
+    // table first), not for a restart's old process (another pid), and not
+    // when it died while starting (start reports that itself). An older
+    // Newbound has no NOTIFY handler, and the event goes nowhere.
+    let ours = NEBULA_CHILDREN.lock().map(|k| k.get(&servicename).map(|c| c.id() == pid).unwrap_or(false)).unwrap_or(false);
+    if ours && began.elapsed() >= Duration::from_secs(5) {
+      let mut a = DataObject::new();
+      a.put_string("kind", "nebula.stopped");
+      a.put_string("title", &format!("{} stopped", servicename));
+      a.put_string("body", "Its nebula engine exited on its own, so this computer is off that network. Open Nebula to start it again.");
+      a.put_string("url", "../nebula/index.html");
+      a.put_string("tag", &format!("nebula-stopped-{}", servicename));
+      a.put_string("level", "error");
+      let mut d = DataObject::new();
+      d.put_object("alert", a);
+      flowlang::appserver::fire_event("app", "NOTIFY", d);
+    }
   }
 }
 {
   let g = g.clone();
   let stdout = cmd.stdout.take().unwrap();
   let sn = servicename.clone();
-  thread::spawn(move || { tail_reader(stdout, g, sn, true); });
+  let began = std::time::Instant::now();
+  thread::spawn(move || { tail_reader(stdout, g, sn, true, id, began); });
 }
 {
   let g = g.clone();
   let stderr = cmd.stderr.take().unwrap();
   let sn = servicename.clone();
-  thread::spawn(move || { tail_reader(stderr, g, sn, false); });
+  thread::spawn(move || { tail_reader(stderr, g, sn, false, id, std::time::Instant::now()); });
 }
 
 NEBULA_CHILDREN.lock().unwrap().insert(servicename.to_owned(), cmd);
