@@ -142,7 +142,7 @@ Running
 - `NEB-15` After a new engine is installed on Linux, the page says it needs its permission again.
 - `NEB-16` **Start at boot** starts the network a few seconds after Newbound starts.
 - `NEB-17` On a computer with systemd, **Installed as systemd service**, **Running (systemd)** and **Restart** control a system service for the network.
-- `NEB-18` Settings → Alerts → **A network stopped by itself** (off by default) alerts you when a running network's engine stops without **Stop**.
+- `NEB-18` **A network stopped by itself** in **Alert settings**, under the bell (off by default), alerts you when a running network's engine stops without **Stop**.
 
 Settings
 
