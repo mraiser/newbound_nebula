@@ -19,8 +19,11 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › no-engine",
+     "browser: nebula.mjs › home"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -36,8 +39,11 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › releases",
+     "browser: nebula.mjs › install-url"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -56,8 +62,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › releases"
+    ],
     "note": "Unit `platform_tests`"
    },
    "code": [
@@ -73,8 +81,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › releases"
+    ],
     "note": "Unit `engine_file_names`"
    },
    "code": [
@@ -90,8 +100,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › install-url"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -109,8 +121,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › no-engine"
+    ],
     "note": "*none*"
    },
    "code": [],
@@ -123,8 +137,12 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › home",
+     "browser: nebula.mjs › broken-folder",
+     "browser: nebula.mjs › narrow"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -139,8 +157,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › new-network"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -163,8 +183,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › new-network"
+    ],
     "note": "Q `port_status: a bound port reads bound`"
    },
    "code": [
@@ -185,8 +207,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › new-network"
+    ],
     "note": "Q `create_network: …` (5 checks)"
    },
    "code": [
@@ -206,8 +230,11 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › service",
+     "browser: nebula.mjs › narrow"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -223,8 +250,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › run-stop"
+    ],
     "note": "Q `start: runs`, `info: t-qa running (supervised)`, `stop: stops it`"
    },
    "code": [
@@ -242,8 +271,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › service"
+    ],
     "note": "Q `start: tun permission failure explained` (runs when the permission is missing)"
    },
    "code": [
@@ -258,8 +289,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › service"
+    ],
     "note": "Q `info: tun block has os/arch/how`"
    },
    "code": [
@@ -275,8 +308,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › engine-permission"
+    ],
     "note": "*none*"
    },
    "code": [],
@@ -289,8 +324,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › boot"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -305,8 +342,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › systemd"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -321,9 +360,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
+    "status": "manual",
     "refs": [],
-    "note": "*none*"
+    "note": "*none*",
+    "why": "the alert kind lives in the kit's Alert settings under the bell (app.alerts, _ASSETS/alerts.json): unchanged by the move; firing it needs a real tunnel that stops by itself"
    },
    "code": [],
    "parity": []
@@ -335,8 +375,12 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › save",
+     "browser: nebula.mjs › discard",
+     "browser: nebula.mjs › keyboard"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -366,8 +410,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › lighthouses"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -391,8 +437,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › save"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -407,8 +455,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › advanced"
+    ],
     "note": "Q `save_config: use_yaml …`, `update_hosts: the raw YAML stays …` (3 checks)"
    },
    "code": [
@@ -425,8 +475,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › ufw"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -441,8 +493,11 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › home",
+     "browser: nebula.mjs › service"
+    ],
     "note": "Q `info: http_address reported`"
    },
    "code": [
@@ -457,8 +512,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › add-member"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -482,8 +539,11 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › members",
+     "browser: nebula.mjs › add-member"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -504,8 +564,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › add-member"
+    ],
     "note": "Q `add_member: member group added on member-firewall network`"
    },
    "code": [
@@ -521,8 +583,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › members"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -542,8 +606,11 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › members",
+     "browser: nebula.mjs › narrow"
+    ],
     "note": "Q `members: both phones listed with added/not_after/fingerprint`"
    },
    "code": [
@@ -559,8 +626,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › remove-member"
+    ],
     "note": "Q `remove_member: …` (5 checks), `update_blocklist: refuses a non-fingerprint`"
    },
    "code": [
@@ -577,8 +646,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › phone-code"
+    ],
     "note": "Q `Mode A: …` (8 checks)"
    },
    "code": [
@@ -599,8 +670,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › phone-code"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -615,8 +688,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › phone-own-key"
+    ],
     "note": "Q `B2: …` (4 checks)"
    },
    "code": [
@@ -631,8 +706,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › phone-refused"
+    ],
     "note": "Q `add_phone: no lighthouse -> refused with reason no_lighthouse`"
    },
    "code": [
@@ -648,8 +725,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › phone-refused"
+    ],
     "note": "*none*"
    },
    "code": [],
@@ -662,8 +741,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › phone-code"
+    ],
     "note": "*none*"
    },
    "code": [],
@@ -676,8 +757,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › select-peer"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -694,9 +777,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
+    "status": "manual",
     "refs": [],
-    "note": "*none*"
+    "note": "*none*",
+    "why": "needs a peer without the Nebula app: Install on this peer streams the library and builds its Rust there, then Reboot device; by hand on two devices"
    },
    "code": [
     "nebula.nebula element button.nb-btn “Install on this peer”",
@@ -713,8 +797,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › joined"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -729,8 +815,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › add-member"
+    ],
     "note": "Q `join_network: refuses …` (3 checks)"
    },
    "code": [
@@ -745,8 +833,10 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: nebula.mjs › save"
+    ],
     "note": "Q `save_config: a save without …` (2 checks), `save_config: raw YAML on and off again keeps both`, `save_config: a caller that sends firewall and blocklist still wins`"
    },
    "code": [

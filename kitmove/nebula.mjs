@@ -265,6 +265,29 @@ export const tasks = [
     },
   },
   {
+    id: 'engine-permission', group: 'engine', features: ['NEB-15'],
+    title: 'After a new engine is installed on Linux, the page says it needs its network permission again, with the command',
+    run: async (t) => {
+      fixtures(t, { nets: false });
+      // the sandbox runs as root in its own namespace, so info would say the
+      // engine is ready: answer info as a Linux device without the permission
+      const real = await t.http('A', '/nebula/info');
+      const fake = JSON.parse(JSON.stringify(real));
+      fake.data.tun = { os: 'linux', arch: 'x86_64', ready: false, how: 'Linux lets a program create a network interface only when it has the cap_net_admin permission.',
+        fix: 'sudo setcap cap_net_admin=+ep /home/test/newbound/runtime/nebula/bin/nebula' };
+      await t.intercept([{ cmd: 'nebula.releases', action: 'fulfill', body: RELEASES },
+        { cmd: 'nebula.install_release', action: 'fulfill', body: { status: 'ok', data: 'OK' } },
+        { cmd: 'nebula.info', action: 'fulfill', body: fake }]);
+      await home(t);
+      await t.click('button', 'Check for updates');
+      await t.until(async () => (await t.eval(`[...document.querySelectorAll('select')].map(s=>[...s.options].map(o=>o.text).join(',')).join('|')`)).includes('v1.10.0'), 'the versions');
+      await t.click('button', /^Install( v1\.10\.0)?$/);
+      await says(t, /Installed v1\.10\.0\. The new engine needs its network permission again/);
+      await t.see('sudo setcap cap_net_admin=+ep');
+      await t.shot('engine-permission', { full: true });
+    },
+  },
+  {
     id: 'install-url', group: 'engine', features: ['NEB-05', 'NEB-02'],
     title: 'When neither the device nor the browser reaches GitHub, Install from URL installs a pasted release',
     run: async (t) => {
