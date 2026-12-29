@@ -1,17 +1,9 @@
-<div class="nbdlg">
-  <div class="nbdlg-head">
-    <span class="nbdlg-title">Lighthouse</span>
-    <button class="nbdlg-x closelhbutton" title="Close">&#10005;</button>
-  </div>
-  <div class="nbdlg-body">
-    <div class="lighthousepeerselector"></div>
-    <label><span class="lbl">private ip</span><input type="text" id="lhprivateip" placeholder="Its address on this overlay"></label>
-    <label><span class="lbl">public ip</span><input type="text" id="lhpublicip" placeholder="Its reachable internet address"></label>
-    <label><span class="lbl">port</span><input type="number" id="lhport" placeholder="Its nebula UDP port"></label>
-    <div class="nbdlg-err" hidden></div>
-  </div>
-  <div class="nbdlg-foot">
-    <button class="btn cancellhbutton">Cancel</button>
-    <button class="btn btn-primary savelhbutton">Save lighthouse</button>
-  </div>
+<div class='lighthousepeerselector'></div>
+<div class='nb-field'><label class='nb-label' for='lhprivateip'>Private IP</label><input type='text' class='nb-input' id='lhprivateip' autocomplete='off' aria-describedby='lhprivateip-h'><p class='nb-help' id='lhprivateip-h'>Its address on this overlay</p></div>
+<div class='nb-field'><label class='nb-label' for='lhpublicip'>Public IP</label><input type='text' class='nb-input' id='lhpublicip' autocomplete='off' aria-describedby='lhpublicip-h'><p class='nb-help' id='lhpublicip-h'>Its reachable internet address</p></div>
+<div class='nb-field'><label class='nb-label' for='lhport'>Port</label><input type='number' class='nb-input' id='lhport' aria-describedby='lhport-h'><p class='nb-help' id='lhport-h'>Its nebula UDP port</p></div>
+<p class='neb-err nbdlg-err' role='alert' hidden></p>
+<div class='nb-foot'>
+  <button type='button' class='nb-btn secondary cancellhbutton'>Cancel</button>
+  <button type='button' class='nb-btn main savelhbutton'>Save lighthouse</button>
 </div>

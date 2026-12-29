@@ -1,6 +1,39 @@
 var me = this;
 var ME = $('#'+me.UUID)[0];
 
+// Nebula on the kit (DESIGN.md v1.15, the Nebula rollout design with Alex's
+// Dec 20-22 answers): the shared header (Nebula ▸ the open network, with
+// New network or Save configuration as its page action), the engine row at
+// the top of the home, the networks as list rows, the kit's fields,
+// switches, tables, popovers, drawer, confirms, toasts and banners. The
+// commands, what they're sent, and every word the page says are the same
+// as before; what changed is where things sit and how they look.
+// On an older Newbound, whose app.ui lacks the parts this page uses (it
+// needs ui.version 5), the page says so in its own look, with Peers (where
+// Newbound is updated) and All apps one click away (docs/kit.md).
+var UI = null;
+function tooOld(){
+  if (ME.querySelector('.neb-old')) return;
+  ME.querySelector('.neb').hidden = true;
+  var d = document.createElement('div');
+  d.className = 'neb-old';
+  d.setAttribute('role', 'alert');
+  d.innerHTML = '<h1>Nebula</h1><p>This app needs a newer Newbound on this device. Update Newbound in Peers.</p>'
+    + '<p><a href="../peer/index.html">Open Peers</a> · <a href="../app/index.html">All apps</a></p>';
+  ME.appendChild(d);
+}
+// A Newbound so old that its app.ui never calls uiReady: say so after 8 s
+// rather than leave the page empty (and start anyway if it comes later).
+me.ready = function(){ setTimeout(function(){ if (!UI) tooOld(); }, 8000); };
+me.uiReady = function(ui){
+  if (!(ui.version >= 5)) { tooOld(); return; }
+  if (UI) return;
+  UI = ui;
+  var old = ME.querySelector('.neb-old'); if (old) old.remove();
+  ME.querySelector('.neb').hidden = false;
+  start();
+};
+
 // All state lives here — never parsed back out of the DOM.
 var S = {
   peer: null,          // selected target peer uuid, or null for local
@@ -18,8 +51,15 @@ var S = {
 };
 
 var IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-$(ME).find('.savekbd').text(IS_MAC ? '\u2318S' : 'Ctrl+S');
-$(ME).find('.saveconfigbutton').attr('title', 'Save configuration (' + (IS_MAC ? '\u2318S' : 'Ctrl+S') + ')');
+var NEW_NETWORK = { label: 'New network', icon: '../app/asset/app/icons/ui/dark/add.svg' };
+var SAVE = { label: 'Save configuration', icon: '../app/asset/app/icons/ui/dark/save.svg' };
+function hdr(){ var h = ME.querySelector('.neb-hdr'); return h && h.api; }
+function esc(s){ return UI ? UI.escHTML(String(s)) : $('<i>').text(String(s)).html(); }
+// The kit's confirm, with the words the browser's confirm() had (§X.12:
+// never the browser's own box). title and text take HTML: escaped here.
+function ask(title, text, ok, cb){
+  UI.confirm({ title: esc(title), text: text ? esc(text).replace(/\n/g, '<br>') : '', ok: ok, cancel: 'Cancel', cb: function(yes){ if (yes) cb(); } });
+}
 
 // ---- outcomes (the envelope is 'ok' even when the command failed:
 // object commands carry the verdict in data.status, string commands in
@@ -33,29 +73,56 @@ function outcome(result){
   return { ok:true, msg: (typeof d == 'string') ? d : '' };
 }
 
-// ---- status strip: quiet success, readable errors, sticky until dismissed ----
-var statusTimer = null;
+// ---- status: quiet success, readable errors, sticky until dismissed ----
+// Done: a toast (§X.21). Working and errors: one banner in the spot under
+// the header (§X.12); an error stays until Dismiss, as the strip did.
+var statusBanner = null;
 function status(msg, kind){
-  var el = $(ME).find('.nb-status');
-  if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; }
-  if (!msg) { el.attr('hidden', true); return; }
-  el.removeAttr('hidden').removeClass('ok err busy').addClass(kind || 'ok');
-  el.find('.nb-status-msg').text(msg);
-  if (kind == 'ok') statusTimer = setTimeout(function(){ el.attr('hidden', true); }, 4000);
+  if (statusBanner) { var b = statusBanner; statusBanner = null; b.close(); }
+  if (!msg) return;
+  if (kind == 'ok') { UI.toast(msg); return; }
+  var err = kind == 'err';
+  var me2 = UI.topBanner({ text: msg, dot: err ? 'bad' : 'wait', dismiss: err, onDismiss: function(){ if (statusBanner === me2) statusBanner = null; } });
+  if (err) me2.el.setAttribute('role', 'alert');
+  statusBanner = me2;
 }
-$(ME).find('.nb-status-x').click(function(){ status(null); });
 
+// A button that works: its words stay, it waits (aria-busy), never a faded look.
 function busy(sel, on){
   var el = $(ME).find(sel);
-  if (on) el.attr('disabled', true).addClass('busy');
-  else el.removeAttr('disabled').removeClass('busy');
+  if (on) el.attr('aria-busy', 'true').attr('disabled', true);
+  else el.removeAttr('aria-busy').removeAttr('disabled');
 }
 
+// ---- the kit's switches, in the slots the page left for them ----
+var SW = {};
+function makeSwitch(key, label, onChange){
+  var s = UI.sw({ label: label, onChange: function(on){ onChange(on); } });
+  $(ME).find('.sw-' + key).empty().append(s);
+  SW[key] = s;
+}
+function swOn(key){ return SW[key].swOn(); }
+function swSet(key, on){ SW[key].swSet(!!on); }
+function swBusy(key, on){ if (on) SW[key].sw.setAttribute('aria-disabled', 'true'); else SW[key].sw.removeAttribute('aria-disabled'); }
+
 // ---- boot ----
-me.ready = function(){
+function start(){
+  makeSwitch('boot', 'Start at boot', setBoot);
+  makeSwitch('installed', 'Installed as systemd service', function(on){
+    serviceAction(on ? send_install_service : send_uninstall_service, on ? 'Installing service' : 'Removing service');
+  });
+  makeSwitch('running', 'Running (systemd)', function(on){
+    serviceAction(on ? send_start_service : send_stop_service, on ? 'Starting' : 'Stopping');
+  });
+  makeSwitch('amlighthouse', 'This host is a lighthouse (publicly reachable)', function(){ togglePublicAddr(); setDirty(true); });
+  makeSwitch('useyaml', 'Override the other tabs with raw YAML', function(){ setDirty(true); });
+  infoButtons();
+  wireHeader();
+  wireHelp();
   json('../peer/info', null, function(result){
-    S.mypeerid = result.data.uuid;
-    S.mypeername = result.data.name;
+    var d = (result && result.data) || {};
+    S.mypeerid = d.uuid;
+    S.mypeername = d.name;
     installControl($(ME).find('.whichpeer')[0], 'peer', 'peer_select', function(){}, {
       local: true,
       connectedonly: true,
@@ -67,7 +134,20 @@ me.ready = function(){
       }
     });
   });
-};
+}
+
+// The explanations go in ⓘs, shown with Show details (Alex, Dec 22: call 4);
+// rules, warnings and fix-it steps stay on screen.
+function infoButtons(){
+  $(ME).find('.lh-info').html(UI.info({ name: 'Lighthouses', text: [
+    'Newbound peers don’t need one: they swap addresses over the encrypted Newbound peer network and connect directly (add one only if a very strict NAT still blocks them).',
+    'Phones need one: they aren’t on the peer network, so a network with phones needs at least one lighthouse with a public address and port the phone can reach from the internet.'] }));
+  $(ME).find('.mem-info').html(UI.info({ name: 'Members', text: [
+    'Members find each other without a public lighthouse: Sync mesh gathers every member’s addresses over the encrypted peer network and pushes the map to all of them (it also runs when you add a member).'] }));
+  $(ME).find('.bl-info').html(UI.info({ name: 'Removed members', text: [
+    'These members were removed. Their certificates are on this network’s blocklist, which this host and every Newbound member refuse (Sync mesh resends it to members that were offline).',
+    'Phones don’t receive the list, but they reach the network through its lighthouses, which refuse a removed phone.'] }));
+}
 
 function peerName(id){
   if (id == null || id == 'local') return 'local';
@@ -76,6 +156,65 @@ function peerName(id){
   var p = document.peers;
   if (Array.isArray(p)) { for (var i = 0; i < p.length; i++) if (p[i] && p[i].id == id) return p[i].name || id; return id; }
   return (p && p[id]) ? p[id].name : id;
+}
+
+// ---- the header: ⌂ Nebula, or ⌂ Nebula ▸ (the peer ▸) the network ----
+var shownAction = null;
+function renderHeader(){
+  var h = hdr();
+  if (!h) return;
+  if (S.selected){
+    var steps = [];
+    if (S.peer) steps.push({ label: peerName(S.peer) });
+    steps.push({ label: S.selected });
+    h.setPath(steps);
+  } else h.setPath([]);
+  // the page action never looks disabled (§X.10): with no engine there's no
+  // New network to offer (the home says why), and Save is always there
+  var action = S.selected ? 'save' : (S.noengine || !S.info ? null : 'new');
+  if (action !== shownAction){ shownAction = action; h.setAction(action == 'save' ? SAVE : action == 'new' ? NEW_NETWORK : null); }
+}
+function wireHeader(){
+  var el = ME.querySelector('.neb-hdr');
+  document.addEventListener('nb-header-ready', renderHeader);
+  el.addEventListener('nb-header-title', function(){ if (S.selected) goBack(); });
+  el.addEventListener('nb-header-step', function(e){
+    // the peer's step (when there is one) goes back too: the network is the last step
+    if (S.selected && S.peer && e.detail && e.detail.index === 0) goBack();
+  });
+  el.addEventListener('nb-header-action', function(){
+    if (S.selected) saveConfig(true);
+    else newNetwork();
+  });
+  renderHeader();
+}
+function actionButton(){ return ME.querySelector('.nb-hdr-action') || ME.querySelector('.neb-hdr button'); }
+
+// ---- ? opens Nebula's help on the right (#help), like Applications ----
+var helpDrawer = null;
+function openHelp(){
+  if (helpDrawer) return;
+  var body = document.createElement('p');
+  body.textContent = 'Product and technical documentation will show here. It’s a work in progress.';
+  var d = UI.drawer({ title: 'Nebula help', body: body, from: ME.querySelector('.nb-hdr a[aria-label="Help"]'), onClose: function(){
+    if (helpDrawer === d) helpDrawer = null;
+    if (location.hash == '#help') history.replaceState(null, '', location.pathname + location.search);
+  } });
+  if (!d) return;
+  helpDrawer = d;
+  if (location.hash != '#help') history.replaceState(null, '', location.pathname + location.search + '#help');
+}
+function wireHelp(){
+  ME.addEventListener('click', function(e){
+    var h = e.target.closest && e.target.closest('.nb-hdr a[aria-label="Help"]');
+    if (!h) return;
+    e.preventDefault();
+    if (helpDrawer) helpDrawer.close(); else openHelp();
+  });
+  UI.route(function(a){
+    if (a.help) openHelp();
+    else if (helpDrawer) helpDrawer.close();
+  });
 }
 
 // ---- home: engine + network list ----
@@ -87,6 +226,7 @@ function refresh(){
     if (!o.ok || !result.data || !result.data.tag_name){
       $(ME).find('.nebulaversion').text('unavailable');
       $(ME).find('.installednetworks').attr('hidden', true);
+      S.info = null; renderHeader();
       // a remote peer without the app gets the in-app P2P install path
       if (S.peer) $(ME).find('.engine-remote').removeAttr('hidden');
       else if (!o.ok) status('This instance did not answer: ' + o.msg, 'err');
@@ -97,17 +237,18 @@ function refresh(){
     S.platform = thisPlatform(d);
     S.systemd = !!d.systemd;
     var noengine = d.tag_name == 'Not Installed';
+    S.noengine = noengine;
     if (noengine){
       $(ME).find('.nebulaversion').text('not installed — fetch a release below');
     } else {
       $(ME).find('.nebulaversion').text(d.tag_name + ' (' + d.binary_name + ')');
     }
-    // no engine, no certificates: gate network creation until it is installed
-    $(ME).find('.addnetworkbutton').prop('disabled', noengine);
+    // no engine, no certificates: no New network until it is installed
     if (noengine) $(ME).find('.noengine-hint').removeAttr('hidden');
     else $(ME).find('.noengine-hint').attr('hidden', true);
     renderNetworks(d.networks || []);
     $(ME).find('.installednetworks').removeAttr('hidden');
+    renderHeader();
   }, S.peer);
 }
 $(ME).find('.refreshversion').click(refresh);
@@ -116,21 +257,20 @@ function renderNetworks(list){
   S.networks = {};
   var box = $(ME).find('.foundnetworks').empty();
   if (!list.length){
-    box.append($('<div class="nb-empty">No networks yet.</div>'));
+    box.append($('<li class="neb-empty">No networks yet.</li>'));
     return;
   }
   for (var i in list){
     var n = list[i];
     S.networks[n.name] = n;
     var owned = n.owner == 'local';
-    var row = $('<div class="netrow"></div>').attr('data-name', n.name);
-    row.append($('<span class="dot"></span>').toggleClass('on', !!n.running));
-    row.append($('<span class="netname"></span>').text(n.name));
-    row.append($('<span class="badge"></span>').toggleClass('owner', owned)
-      .text(owned ? 'owner' : 'joined · ' + peerName(n.owner)));
-    if (n.service) row.append($('<span class="badge">service</span>'));
+    var row = $('<button type="button" class="neb-net"></button>').attr('data-name', n.name);
+    row.append($('<span class="nb-dot"></span>').addClass(n.running ? 'ok' : 'off').attr('title', n.running ? 'running' : 'not running'));
+    row.append($('<span class="neb-net-name"></span>').text(n.name));
+    row.append($('<span class="nb-pill"></span>').text(owned ? 'owner' : 'joined · ' + peerName(n.owner)));
+    if (n.service) row.append($('<span class="nb-pill">service</span>'));
     row.click(function(){ openNetwork($(this).attr('data-name')); });
-    box.append(row);
+    box.append($('<li></li>').append(row));
   }
 }
 
@@ -270,7 +410,9 @@ $(ME).find('.installupdatebutton').click(function(){
   var name = $(ME).find('.sel-platform option:selected').text();
   var version = $(ME).find('.sel-version option:selected').text();
   if (!url) return status('Pick a platform first.', 'err');
-  if (platformMismatch(name) && !confirm('Install the ' + name + ' build on ' + machineName() + '?\n\nThat machine is ' + S.platform + ', so this engine won\u2019t run there and Run now will fail until you install the right one.')) return;
+  if (platformMismatch(name)) return ask('Install the ' + name + ' build on ' + machineName() + '?',
+    'That machine is ' + S.platform + ', so this engine won\u2019t run there and Run now will fail until you install the right one.', 'Install',
+    function(){ doInstall(url, version); });
   doInstall(url, version);
 });
 
@@ -278,8 +420,10 @@ $(ME).find('.installurlbutton').click(function(){
   var url = ($(ME).find('.f-releaseurl').val() || '').trim();
   if (!url) return status('Paste the URL of a nebula release tarball first.', 'err');
   var m = url.match(/nebula-(.+?)\.(tar\.gz|zip)$/);
-  if (m && platformMismatch(m[1]) && !confirm('That URL is the ' + m[1] + ' build, but ' + machineName() + ' is ' + S.platform + '. Install it anyway?\n\nIt won\u2019t run there.')) return;
-  doInstall(url, m ? ('custom (' + m[1] + ')') : 'custom URL');
+  var go = function(){ doInstall(url, m ? ('custom (' + m[1] + ')') : 'custom URL'); };
+  if (m && platformMismatch(m[1])) return ask('That URL is the ' + m[1] + ' build, but ' + machineName() + ' is ' + S.platform + '. Install it anyway?',
+    'It won\u2019t run there.', 'Install', go);
+  go();
 });
 
 // ---- P2P install: stream the library to a peer that lacks the app ----
@@ -312,10 +456,11 @@ $(ME).find('.installappbutton').click(function(){
 
 $(ME).find('.rebootpeerbutton').click(function(){
   if (!S.peer) return;
-  if (!confirm('Reboot the device running ' + peerName(S.peer) + '?')) return;
-  json('../peer/remote/' + S.peer + '/peer/reboot', null, function(){
-    status('Reboot signal sent to ' + peerName(S.peer) + '. Refresh here once it is back.', 'ok');
-    $(ME).find('.rebootpeerbutton').attr('hidden', true);
+  ask('Reboot the device running ' + peerName(S.peer) + '?', '', 'Reboot', function(){
+    json('../peer/remote/' + S.peer + '/peer/reboot', null, function(){
+      status('Reboot signal sent to ' + peerName(S.peer) + '. Refresh here once it is back.', 'ok');
+      $(ME).find('.rebootpeerbutton').attr('hidden', true);
+    });
   });
 });
 
@@ -330,19 +475,19 @@ function usedBy(field){
   }
   return used;
 }
-$(ME).find('.addnetworkbutton').click(function(){
+function newNetwork(){
+  if (S.noengine || !S.info) return;
   var n = 1;
   while (S.networks['nebula' + n]) n++;
   var ports = usedBy('port'), port = 4242;
   while (ports['' + port]) port++;
   var subnets = usedBy('subnet'), net = 100;
   while (subnets['192.168.' + net + '.X/24'] && net < 254) net++;
-  openModal('network', {
+  openModal('network', 'New network', actionButton(), {
     value: { name: 'nebula' + n, subnet: '192.168.' + net + '.X/24', port: '' + port },
     usedPorts: ports,
     // is the port bound on the instance's machine (by anything)?
     checkPort: function(p, cb){ send_port_status('' + p, function(r){ var o = outcome(r); cb(o.ok ? r.data : null); }, S.peer); },
-    close: closeModal,
     save: function(v){
       closeModal();
       status('Creating ' + v.name + '…', 'busy');
@@ -353,40 +498,59 @@ $(ME).find('.addnetworkbutton').click(function(){
       }, S.peer);
     }
   });
-});
+}
 
 // ---- network page ----
 function showHome(){
-  $(ME).find('.networkpage').attr('hidden', true);
+  $(ME).find('.networkpage, .neb-tabs').attr('hidden', true);
   $(ME).find('.homepage').removeAttr('hidden');
-  $(ME).find('.nb-crumb').attr('hidden', true);
-  $(ME).find('.nb-back').attr('hidden', true);
-  $(ME).find('.nb-home').removeAttr('hidden');
+  $(ME).find('.neb-certwarn').empty();
   S.selected = null;
   setDirty(false);
+  renderHeader();
 }
 
-// Back (#15): the Dev editors' pattern - "\u2190" top-left, Esc does the same.
+// Back (#15): Nebula in the header, or Esc, as in Dev; asks first when
+// there are unsaved changes.
 function goBack(){
-  if (S.dirty && !confirm('Discard the unsaved changes to ' + S.selected + '?')) return;
-  showHome();
-  refresh();
+  var name = S.selected;
+  var back = function(){
+    showHome();
+    refresh();
+    var row = ME.querySelector('.neb-net[data-name="' + (window.CSS && CSS.escape ? CSS.escape(name) : name) + '"]');
+    if (row) row.focus();
+  };
+  if (S.dirty) return ask('Discard the unsaved changes to ' + S.selected + '?', '', 'Discard', back);
+  back();
 }
-$(ME).find('.nb-back').click(goBack);
 
 // Unsaved-changes state for Save (#15), like Dev's "no control changes".
 function setDirty(on){
   S.dirty = !!on;
-  $(ME).find('.saveconfigbutton').prop('disabled', !S.dirty);
-  $(ME).find('.nb-dirty').toggleClass('dirty', S.dirty).text(S.dirty ? 'unsaved changes' : 'no changes');
+  $(ME).find('.neb-dirty').toggleClass('dirty', S.dirty).text(S.dirty ? 'unsaved changes' : 'no changes');
 }
-$(ME).find('.nb-form input, .f-useyaml, .f-yaml').on('input change', function(){ setDirty(true); });
+$(ME).find('.neb-form input, .f-yaml').on('input change', function(){ setDirty(true); });
 
-$(ME).find('.nb-tab').click(function(){
-  $(ME).find('.nb-tab').removeClass('selected');
-  $(this).addClass('selected');
-  $(ME).find('.nb-tabpane').attr('hidden', true);
-  $(ME).find('.pane-' + $(this).data('tab')).removeAttr('hidden');
+// The tabs (§X.3): arrow keys move between them, as a tab list does.
+function selectTab(tab, focus){
+  $(ME).find('.neb-tab').each(function(){
+    var on = $(this).data('tab') == tab;
+    this.setAttribute('aria-selected', on ? 'true' : 'false');
+    this.tabIndex = on ? 0 : -1;
+    if (on && focus) this.focus();
+  });
+  $(ME).find('.neb-pane').attr('hidden', true);
+  $(ME).find('.pane-' + tab).removeAttr('hidden');
+}
+$(ME).find('.neb-tab').click(function(){ selectTab($(this).data('tab')); });
+$(ME).find('.neb-tabs').on('keydown', function(e){
+  if (e.key != 'ArrowRight' && e.key != 'ArrowLeft' && e.key != 'Home' && e.key != 'End') return;
+  var tabs = $(ME).find('.neb-tab').filter(function(){ return !this.hidden; }).toArray();
+  var i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  i = e.key == 'Home' ? 0 : e.key == 'End' ? tabs.length - 1 : (i + (e.key == 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+  selectTab($(tabs[i]).data('tab'), true);
 });
 
 function openNetwork(name){
@@ -397,38 +561,44 @@ function openNetwork(name){
   var owned = n.owner == 'local';
 
   $(ME).find('.homepage').attr('hidden', true);
-  $(ME).find('.networkpage').removeAttr('hidden');
-  $(ME).find('.nb-home').attr('hidden', true);
-  $(ME).find('.nb-back').removeAttr('hidden');
+  $(ME).find('.networkpage, .neb-tabs').removeAttr('hidden');
   S.runfail = null;
-  $(ME).find('.nb-crumb').removeAttr('hidden')
-    .html('/ ' + $('<i>').text(peerName(S.peer)).html() + ' / <b>' + $('<i>').text(name).html() + '</b>');
   $(ME).find('.networkowner').text(owned ? 'this instance' : peerName(n.owner));
   if (owned) $(ME).find('.joined-note').attr('hidden', true);
   else $(ME).find('.joined-note').removeAttr('hidden');
   if (owned) $(ME).find('.tab-members').removeAttr('hidden');
   else $(ME).find('.tab-members').attr('hidden', true);
-  if (!owned && $(ME).find('.tab-members').hasClass('selected')) $(ME).find('.nb-tab[data-tab=svc]').click();
 
   renderServicePane(n);
   renderLighthouses();
   if (owned) loadMembers();
 
-  $(ME).find('.f-useyaml').prop('checked', !!n.config.use_yaml);
+  swSet('useyaml', !!n.config.use_yaml);
   $(ME).find('.f-yaml').val(n.config.yaml || '');
-  $(ME).find('.nb-tab[data-tab=svc]').click();
+  selectTab('svc');
   setDirty(false);
+  renderHeader();
+  ME.querySelector('.neb-scroll').scrollTop = 0;
 }
 
 // ---- certificate lifetimes (#5) ----
-function fmtDate(d){ return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); }
+// Dates in American English ("Dec 30, 2026"), whatever the browser's language.
+function fmtDate(d){ return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); }
+var certBanner = null;
 function renderExpiry(n){
   var ca = n.ca_not_after ? new Date(n.ca_not_after) : null;
   var host = n.host_not_after ? new Date(n.host_not_after) : null;
   if (ca && isNaN(ca)) ca = null;
   if (host && isNaN(host)) host = null;
-  var line = $(ME).find('.expiryline'), banner = $(ME).find('.certwarn');
-  if (!ca && !host){ line.attr('hidden', true); banner.attr('hidden', true); return; }
+  var line = $(ME).find('.expiryline'), host2 = ME.querySelector('.neb-certwarn');
+  function banner(text){
+    host2.textContent = '';
+    certBanner = null;
+    if (!text) return;
+    certBanner = UI.banner(host2, { text: text, dot: 'bad' });
+    certBanner.el.setAttribute('role', 'alert');
+  }
+  if (!ca && !host){ line.attr('hidden', true); banner(null); return; }
   // the network stops working at whichever comes first
   var first = (ca && host) ? (host < ca ? host : ca) : (ca || host);
   // host certs end 1 second before the CA by default: only blame the host
@@ -441,10 +611,10 @@ function renderExpiry(n){
   var left = first - Date.now();
   var days = Math.round(left / 86400000);
   if (left < 0){
-    banner.removeAttr('hidden').addClass('expired').text(which + ' expired on ' + fmtDate(first) + '. Members can\u2019t connect until the network is recreated (the app can\u2019t renew certificates yet).');
+    banner(which + ' expired on ' + fmtDate(first) + '. Members can\u2019t connect until the network is recreated (the app can\u2019t renew certificates yet).');
   } else if (days <= 30){
-    banner.removeAttr('hidden').removeClass('expired').text(which + ' expires on ' + fmtDate(first) + ' \u2014 ' + (days < 1 ? 'today' : 'in ' + days + (days == 1 ? ' day' : ' days')) + '. After that members can\u2019t connect. The app can\u2019t renew certificates yet, so plan to recreate the network before then.');
-  } else banner.attr('hidden', true).removeClass('expired');
+    banner(which + ' expires on ' + fmtDate(first) + ' \u2014 ' + (days < 1 ? 'today' : 'in ' + days + (days == 1 ? ' day' : ' days')) + '. After that members can\u2019t connect. The app can\u2019t renew certificates yet, so plan to recreate the network before then.');
+  } else banner(null);
 }
 
 // ---- Run now help (#2) and the web-UI reachability note (#9) ----
@@ -474,12 +644,12 @@ function renderRunHelp(n){
   if (!show){ box.attr('hidden', true); return; }
   if (S.runfail && S.runfail.reason && S.runfail.reason != 'tun_permission'){
     box.find('.runfix-how').text(S.runfail.msg);
-    box.find('.nb-cmd').attr('hidden', true);
+    box.find('.neb-cmd').attr('hidden', true);
     box.find('.runfix-note').text('');
   } else {
     box.find('.runfix-how').text(t.how || 'This computer didn\u2019t let the nebula engine create its network interface.');
-    if (t.fix) { box.find('.nb-cmd').removeAttr('hidden'); box.find('.runfix-cmd').text(t.fix); }
-    else box.find('.nb-cmd').attr('hidden', true);
+    if (t.fix) { box.find('.neb-cmd').removeAttr('hidden'); box.find('.runfix-cmd').text(t.fix); }
+    else box.find('.neb-cmd').attr('hidden', true);
     box.find('.runfix-note').text(t.note || '');
   }
   var log = S.runfail && S.runfail.details;
@@ -493,7 +663,7 @@ function copyText(txt, btn){
   var label = btn.text();
   function done(){ btn.text('Copied'); setTimeout(function(){ btn.text(label); }, 1500); }
   function fallback(){
-    var ta = $('<textarea class="nb-offscreen"></textarea>').val(txt).appendTo(ME);
+    var ta = $('<textarea class="neb-offscreen"></textarea>').val(txt).appendTo(ME);
     ta[0].select();
     var ok = false;
     try { ok = document.execCommand('copy'); } catch (x) {}
@@ -519,7 +689,7 @@ function renderLoopback(){
 function renderServicePane(n){
   var c = n.config;
   var st = $(ME).find('.tunnelstate');
-  st.find('.dot').toggleClass('on', !!n.running);
+  st.find('.nb-dot').toggleClass('ok', !!n.running).toggleClass('off', !n.running);
   st.find('.tunnelstate-msg').text(
     n.supervised ? 'tunnel running (supervised)'
     : n.service_running ? 'tunnel running (systemd)'
@@ -529,13 +699,13 @@ function renderServicePane(n){
   // started outside Newbound (macOS: sudo in Terminal): Newbound can neither start a second copy nor stop it
   else if (n.outside) { $(ME).find('.svc-runnow').attr('hidden', true); $(ME).find('.svc-stopnow').attr('hidden', true); }
   else { $(ME).find('.svc-runnow').removeAttr('hidden'); $(ME).find('.svc-stopnow').attr('hidden', true); }
-  $(ME).find('.svc-boot').prop('checked', !!n.boot);
+  swSet('boot', !!n.boot);
   // systemd controls only where systemd exists — elsewhere they can only fail
   if (S.systemd) $(ME).find('.systemd-only').removeAttr('hidden');
   else $(ME).find('.systemd-only').attr('hidden', true);
-  $(ME).find('.svc-installed').prop('checked', !!n.service);
-  $(ME).find('.svc-running').prop('checked', !!n.service_running);
-  $(ME).find('.f-amlighthouse').prop('checked', !!c.am_lighthouse);
+  swSet('installed', !!n.service);
+  swSet('running', !!n.service_running);
+  swSet('amlighthouse', !!c.am_lighthouse);
   $(ME).find('.f-publicaddr').val(c.public_address || '');
   togglePublicAddr();
   $(ME).find('.f-host').val(c.host || '');
@@ -558,9 +728,8 @@ function refreshNetworkPage(){
     if (o.ok && result.data && result.data.networks){
       S.info = result.data;
       renderNetworks(result.data.networks);
-      if (name && S.networks[name]){
+      if (name && S.networks[name] && S.selected == name){
         var n = S.networks[name];
-        S.selected = name;
         renderServicePane(n);
       }
     }
@@ -568,27 +737,18 @@ function refreshNetworkPage(){
 }
 
 function serviceAction(sendFn, label){
-  busy('.nb-switchrow .btn', true);
-  $(ME).find('.nb-switch').addClass('busy');
+  busy('.svc-restart', true);
+  swBusy('installed', true); swBusy('running', true);
   status(label + '…', 'busy');
   sendFn(S.selected, function(result){
-    busy('.nb-switchrow .btn', false);
-    $(ME).find('.nb-switch').removeClass('busy');
+    busy('.svc-restart', false);
+    swBusy('installed', false); swBusy('running', false);
     var o = outcome(result);
     // service commands answer OK or pass through the tool's own words
     status(o.ok ? (o.msg == 'OK' ? label + ': done' : o.msg) : o.msg, o.ok ? 'ok' : 'err');
     refreshNetworkPage();
   }, S.peer);
 }
-
-$(ME).find('.svc-installed').change(function(){
-  serviceAction($(this).prop('checked') ? send_install_service : send_uninstall_service,
-                $(this).prop('checked') ? 'Installing service' : 'Removing service');
-});
-$(ME).find('.svc-running').change(function(){
-  serviceAction($(this).prop('checked') ? send_start_service : send_stop_service,
-                $(this).prop('checked') ? 'Starting' : 'Stopping');
-});
 $(ME).find('.svc-restart').click(function(){ serviceAction(send_restart_service, 'Restarting'); });
 
 // The supervised service model: the tunnel is a child process of Newbound.
@@ -600,7 +760,7 @@ $(ME).find('.svc-runnow').click(function(){
   send_start(S.selected, function(result){
     busy('.svc-runnow', false);
     var o = outcome(result);
-    // the status strip gets one sentence; the fix and the raw log go in the pane (#2)
+    // the status gets one sentence; the fix and the raw log go in the pane (#2)
     S.runfail = o.ok ? null : (result && result.data && typeof result.data == 'object' ? result.data : { msg: o.msg });
     status(o.ok ? ((result.data && result.data.msg) || (S.selected + ' is running')) : o.msg, o.ok ? 'ok' : 'err');
     refreshNetworkPage();
@@ -616,29 +776,31 @@ $(ME).find('.svc-stopnow').click(function(){
     refreshNetworkPage();
   }, S.peer);
 });
-$(ME).find('.svc-boot').change(function(){
-  var on = $(this).prop('checked');
+function setBoot(on){
   send_set_boot(S.selected, on, function(result){
     var o = outcome(result);
     status(o.ok ? (S.selected + (on ? ' will start at boot' : ' will not start at boot')) : o.msg, o.ok ? 'ok' : 'err');
     refreshNetworkPage();
   }, S.peer);
-});
+}
 
 // ---- save configuration ----
-function saveConfig(){
-  if (!S.selected || !S.dirty) return;
+// From the header's page action, which never looks disabled (§X.10): with
+// nothing changed it says so instead.
+function saveConfig(pressed){
+  if (!S.selected) return;
+  if (!S.dirty){ if (pressed === true) UI.toast('no changes'); return; }
   var d = {
     host: $(ME).find('.f-host').val(),
     subnet: $(ME).find('.f-subnet').val(),
     ip_address: $(ME).find('.f-ipaddr').val(),
     port: $(ME).find('.f-port').val(),
     groups: $(ME).find('.f-groups').val(),
-    am_lighthouse: $(ME).find('.f-amlighthouse').prop('checked'),
+    am_lighthouse: swOn('amlighthouse'),
     public_address: ($(ME).find('.f-publicaddr').val() || '').trim(),
     lighthouses: S.lighthouses,
     hosts: (S.networks[S.selected].config.hosts || {}),
-    use_yaml: $(ME).find('.f-useyaml').prop('checked')
+    use_yaml: swOn('useyaml')
   };
   if (d.use_yaml) d.yaml = $(ME).find('.f-yaml').val();
   // the members-only rule and the blocklist aren't fields here: send the stored
@@ -646,9 +808,10 @@ function saveConfig(){
   var cfg = S.networks[S.selected].config;
   if (cfg.firewall !== undefined) d.firewall = cfg.firewall;
   if (cfg.blocklist) d.blocklist = cfg.blocklist;
-  busy('.saveconfigbutton', true);
+  var h = hdr();
+  if (h) h.setBusy('Saving…');
   send_save_config(S.selected, d, function(result){
-    busy('.saveconfigbutton', false);
+    if (h) h.setBusy(false);
     var o = outcome(result);
     setDirty(!o.ok);
     if (o.ok && result.data){
@@ -658,41 +821,39 @@ function saveConfig(){
     status(o.ok ? 'Configuration saved. Restart the tunnel or service to apply it.' : o.msg, o.ok ? 'ok' : 'err');
   }, S.peer);
 }
-$(ME).find('.saveconfigbutton').click(saveConfig);
 
 // ---- lighthouses (state, not DOM) ----
+var lhTable = null;
 function renderLighthouses(){
-  var box = $(ME).find('.lighthouselist').empty();
+  var box = ME.querySelector('.lighthouselist');
   var ids = Object.keys(S.lighthouses);
-  if (!ids.length){ box.append($('<div class="nb-empty">No lighthouses. Fine for Newbound peers; a network with phones needs one.</div>')); return; }
-  var t = $('<table class="nb-table"><thead><tr><th>Peer</th><th>Private IP</th><th>Public IP</th><th>Port</th><th></th><th></th></tr></thead><tbody></tbody></table>');
-  var tb = t.find('tbody');
-  for (var i in ids){
-    (function(id){
-      var lh = S.lighthouses[id];
-      var tr = $('<tr></tr>');
-      tr.append($('<td></td>').append($('<div></div>').text(peerName(id)), $('<div class="peerid"></div>').text(id)));
-      tr.append($('<td></td>').text(lh.private_ip));
-      tr.append($('<td></td>').text(lh.public_ip));
-      tr.append($('<td></td>').text(lh.port));
-      tr.append($('<td></td>').append($('<button class="rowbtn">edit</button>').click(function(){ editLighthouse(id); })));
-      tr.append($('<td></td>').append($('<button class="rowbtn danger">remove</button>').click(function(){
-        delete S.lighthouses[id];
+  var rows = ids.map(function(id){ var lh = S.lighthouses[id]; return { id: id, peer: peerName(id), private_ip: lh.private_ip, public_ip: lh.public_ip, port: lh.port }; });
+  lhTable = UI.table(box, {
+    name: 'nebula-lighthouses',
+    columns: [
+      { id: 'peer', label: 'Peer', sub: { text: function(r){ return r.id; }, mono: true } },
+      { id: 'private_ip', label: 'Private IP', mono: true },
+      { id: 'public_ip', label: 'Public IP', mono: true },
+      { id: 'port', label: 'Port', num: true }
+    ],
+    rows: rows,
+    actions: function(r){ return [
+      { label: 'Edit', onClick: function(){ editLighthouse(r.id); } },
+      { label: 'Remove', danger: true, onClick: function(){
+        delete S.lighthouses[r.id];
         setDirty(true);
         renderLighthouses();
         status('Lighthouse removed from the draft — save the configuration to apply.', 'ok');
-      })));
-      tb.append(tr);
-    })(ids[i]);
-  }
-  box.append(t);
+      } }
+    ]; },
+    empty: { text: 'No lighthouses.', help: 'Fine for Newbound peers; a network with phones needs one.' }
+  });
 }
 
 function editLighthouse(id){
   var v = id ? Object.assign({ peer: id }, S.lighthouses[id]) : null;
-  openModal('lighthouse', {
+  openModal('lighthouse', 'Lighthouse', ME.querySelector('.addlighthousebutton'), {
     value: v,
-    close: closeModal,
     save: function(data){
       closeModal();
       S.lighthouses[data.peer] = { private_ip: data.private_ip, public_ip: data.public_ip, port: data.port };
@@ -721,58 +882,59 @@ function loadMembers(){
 
 function renderMembers(){
   renderBlocked();
-  var box = $(ME).find('.memberlist').empty();
   var nopeers = connectedPeers().length == 0;
   if (nopeers) $(ME).find('.nopeers-hint').removeAttr('hidden');
   else $(ME).find('.nopeers-hint').attr('hidden', true);
   if (nopeers) $(ME).find('.addmemberbutton').attr('disabled', true);
   else $(ME).find('.addmemberbutton').removeAttr('disabled');
-  var ids = Object.keys(S.members);
-  if (!ids.length){ box.append($('<div class="nb-empty">No members yet.</div>')); return; }
-  var t = $('<table class="nb-table"><thead><tr><th>Member</th><th>Private IP</th><th>Groups</th><th>Added</th><th>Expires</th><th></th></tr></thead><tbody></tbody></table>');
-  var tb = t.find('tbody');
-  for (var i in ids){
-    (function(id){
-      var m = S.members[id];
-      var tr = $('<tr></tr>');
-      var who = $('<div></div>').text(m.name || peerName(id));
-      if (m.kind == 'phone') who.append($('<span class="nb-badge">phone</span>'));
-      var sub = m.kind == 'phone' ? (m.mode == 'b2' ? 'phone made its own key' : 'key made by Newbound') : id;
-      tr.append($('<td></td>').append(who, $('<div class="peerid"></div>').text(sub)));
-      tr.append($('<td></td>').text(m.ip_address || ''));
-      tr.append($('<td></td>').text(m.groups || ''));
-      tr.append($('<td class="when"></td>').text(m.added ? fmtDate(new Date(m.added * 1000)) : '\u2014'));
-      var exp = m.not_after ? new Date(m.not_after) : null;
-      var soon = exp && !isNaN(exp) && (exp - Date.now()) < 30 * 86400000;
-      tr.append($('<td class="when"></td>').toggleClass('soon', !!soon).text(exp && !isNaN(exp) ? fmtDate(exp) : '\u2014'));
-      tr.append($('<td></td>').append($('<button class="rowbtn danger">remove</button>').click(function(){ removeMember(id, m); })));
-      tb.append(tr);
-    })(ids[i]);
-  }
-  box.append(t);
+  var rows = Object.keys(S.members).map(function(id){
+    var m = S.members[id];
+    var exp = m.not_after ? new Date(m.not_after) : null;
+    if (exp && isNaN(exp)) exp = null;
+    return { id: id, m: m, name: m.name || peerName(id),
+      sub: m.kind == 'phone' ? 'phone · ' + (m.mode == 'b2' ? 'phone made its own key' : 'key made by Newbound') : id,
+      phone: m.kind == 'phone', ip: m.ip_address || '', groups: m.groups || '',
+      added: m.added ? m.added * 1000 : 0, expires: exp ? exp.getTime() : 0,
+      soon: !!(exp && (exp - Date.now()) < 30 * 86400000) };
+  });
+  UI.table(ME.querySelector('.memberlist'), {
+    name: 'nebula-members',
+    columns: [
+      { id: 'name', label: 'Member', sub: { text: function(r){ return r.sub; }, mono: true } },
+      { id: 'ip', label: 'Private IP', mono: true },
+      { id: 'groups', label: 'Groups' },
+      { id: 'added', label: 'Added', text: function(r){ return r.added ? fmtDate(new Date(r.added)) : '\u2014'; }, value: function(r){ return r.added; } },
+      // an expiry within 30 days gets ⚠ (§X.7; the kit's table can't color one cell: a kit gap)
+      { id: 'expires', label: 'Expires', text: function(r){ return r.expires ? (r.soon ? '\u26A0 ' : '') + fmtDate(new Date(r.expires)) : '\u2014'; }, value: function(r){ return r.expires; } }
+    ],
+    rows: rows,
+    actions: function(r){ return [{ label: 'Remove…', danger: true, onClick: function(){ removeMember(r.id, r.m); } }]; },
+    empty: { text: 'No members yet.' }
+  });
 }
 
 // ---- Remove (ENROLLMENT §4): block the cert here, then on every member ----
 function removeMember(id, m){
   var name = m.name || peerName(id);
-  if (!confirm('Remove ' + name + ' from ' + S.selected + '?\n\nIts certificate goes on this network\u2019s blocklist: this host and every Newbound member will refuse it' +
-      (m.kind == 'phone' ? ', and the phone can no longer connect' : '') + '. This can\u2019t be undone \u2014 to bring it back, add it again.')) return;
-  var net = S.selected;
-  status('Removing ' + name + '\u2026', 'busy');
-  send_remove_member(net, id, function(result){
-    var o = outcome(result);
-    if (!o.ok){ status(o.msg, 'err'); loadMembers(); return; }
-    var bl = result.data.blocklist || {};
-    if (S.networks[net]) S.networks[net].config.blocklist = bl;
-    var peers = Object.keys(S.members).filter(function(k){ return k != id && S.members[k].kind != 'phone'; });
-    pushPolicy(net, peers, function(failures){
-      var head = result.data.msg;
-      if (!peers.length) status(head, result.data.fingerprint ? 'ok' : 'err');
-      else if (failures.length) status(head + ' Not yet blocked on: ' + failures.join('; ') + '. Sync mesh resends it.', 'err');
-      else status(head + ' Also blocked on ' + peers.length + (peers.length == 1 ? ' member.' : ' members.'), 'ok');
-      loadMembers();
-    });
-  }, S.peer);
+  ask('Remove ' + name + ' from ' + S.selected + '?', 'Its certificate goes on this network\u2019s blocklist: this host and every Newbound member will refuse it' +
+      (m.kind == 'phone' ? ', and the phone can no longer connect' : '') + '. This can\u2019t be undone \u2014 to bring it back, add it again.', 'Remove', function(){
+    var net = S.selected;
+    status('Removing ' + name + '\u2026', 'busy');
+    send_remove_member(net, id, function(result){
+      var o = outcome(result);
+      if (!o.ok){ status(o.msg, 'err'); loadMembers(); return; }
+      var bl = result.data.blocklist || {};
+      if (S.networks[net]) S.networks[net].config.blocklist = bl;
+      var peers = Object.keys(S.members).filter(function(k){ return k != id && S.members[k].kind != 'phone'; });
+      pushPolicy(net, peers, function(failures){
+        var head = result.data.msg;
+        if (!peers.length) status(head, result.data.fingerprint ? 'ok' : 'err');
+        else if (failures.length) status(head + ' Not yet blocked on: ' + failures.join('; ') + '. Sync mesh resends it.', 'err');
+        else status(head + ' Also blocked on ' + peers.length + (peers.length == 1 ? ' member.' : ' members.'), 'ok');
+        loadMembers();
+      });
+    }, S.peer);
+  });
 }
 
 // The network's policy for Newbound members: the blocklist (removed certs)
@@ -798,15 +960,17 @@ function renderBlocked(){
   var bl = (S.networks[S.selected] && S.networks[S.selected].config.blocklist) || {};
   var fps = Object.keys(bl), box = $(ME).find('.blockedbox');
   if (!fps.length){ box.attr('hidden', true); return; }
-  var t = $('<table class="nb-table"><thead><tr><th>Name</th><th>Removed</th><th>Certificate fingerprint</th></tr></thead><tbody></tbody></table>');
-  fps.sort(function(a, b){ return (bl[b].removed || 0) - (bl[a].removed || 0); }).forEach(function(fp){
-    var e = bl[fp] || {};
-    t.find('tbody').append($('<tr></tr>').append(
-      $('<td></td>').text(e.name || '\u2014'),
-      $('<td class="when"></td>').text(e.removed ? fmtDate(new Date(e.removed * 1000)) : '\u2014'),
-      $('<td class="fp"></td>').text(fp.slice(0, 16) + '\u2026')));
+  var rows = fps.map(function(fp){ var e = bl[fp] || {}; return { id: fp, name: e.name || '\u2014', removed: e.removed || 0, fp: fp.slice(0, 16) + '\u2026' }; });
+  UI.table(ME.querySelector('.blockedlist'), {
+    name: 'nebula-blocked',
+    sort: { id: 'removed', dir: 'desc' },
+    columns: [
+      { id: 'name', label: 'Name' },
+      { id: 'removed', label: 'Removed', text: function(r){ return r.removed ? fmtDate(new Date(r.removed * 1000)) : '\u2014'; }, value: function(r){ return r.removed; } },
+      { id: 'fp', label: 'Certificate fingerprint', mono: true }
+    ],
+    rows: rows
   });
-  box.find('.blockedlist').empty().append(t);
   box.removeAttr('hidden');
 }
 
@@ -858,7 +1022,7 @@ function syncMesh(quiet, lead){
   // Every peer call is tracked until it answers, and an answer always counts
   // (even one whose handling throws), so the button always comes back. A
   // member that doesn't answer takes the peer network ~40 s to give up on,
-  // per step: after 5 s the strip names who it is waiting for, and after
+  // per step: after 5 s the status names who it is waiting for, and after
   // 3 minutes (a dropped page connection never answers) the sync gives up.
   var pending = {}, nextKey = 0, finished = false, began = Date.now(), shown = '';
   function track(who, fn, after){
@@ -930,9 +1094,8 @@ function syncMesh(quiet, lead){
 $(ME).find('.syncmeshbutton').click(function(){ syncMesh(false); });
 
 $(ME).find('.addmemberbutton').click(function(){
-  openModal('member', {
+  openModal('member', 'Add member', this, {
     value: { ip_address: proposeIP(), groups: '', peer: null },
-    close: closeModal,
     save: function(data){
       closeModal();
       var servicename = S.selected;
@@ -979,46 +1142,56 @@ $(ME).find('.addmemberbutton').click(function(){
   });
 });
 
-// ---- modal plumbing: Esc and backdrop close every popup ----
-function openModal(ctl, data){
-  var card = $(ME).find('.popmeup').empty();
+// ---- the dialogs: short forms in the kit's popover, under the button that
+// opened them (§X.12); Add a phone in the kit's drawer. Esc closes them. ----
+var POPH = null;
+function openModal(ctl, title, btn, data){
+  closeModal();
+  var body = document.createElement('div');
+  body.className = 'neb-pop-ctl';
   data.close = closeModal;
-  $(ME).find('.nb-modal').removeAttr('hidden');
-  installControl(card[0], 'nebula', ctl, function(){}, data);
+  var h = UI.pop(btn, { title: title, body: body, onClose: function(){ if (POPH === h) { POPH = null; afterClose(); } } });
+  if (!h) return;
+  POPH = h;
+  POPH.kind = 'pop';
+  installControl(body, 'nebula', ctl, function(){}, data);
 }
-function closeModal(){
+function afterClose(){
   var hadPhone = !!PHONE;
   wipePhone();
-  $(ME).find('.nb-modal').attr('hidden', true);
-  $(ME).find('.popmeup').empty();
   if (hadPhone && S.selected) loadMembers();
 }
-$(ME).find('.nb-modal').click(function(e){ if (e.target === this) closeModal(); });
-$(document).keydown(function(e){
-  var modal = !$(ME).find('.nb-modal').attr('hidden');
+function closeModal(){
+  if (POPH) { var h = POPH; POPH = null; h.close(); afterClose(); }
+}
+// Esc: the kit closes its own popover, drawer, menu or confirm first; with
+// none open, Esc goes back from a network (as in Dev). Ctrl/⌘+S saves.
+window.addEventListener('keydown', function(e){
+  if (!UI) return;
+  var open = Array.prototype.some.call(document.querySelectorAll('.nb-pop, .nb-drawer, .nb-tmenu, .fixed-wrap, [role=menu], [role=dialog], [role=alertdialog]'),
+    function(el){ return el.getClientRects().length > 0; });
   if (e.key == 'Escape'){
-    if (modal) closeModal();
-    else if (S.selected) { e.preventDefault(); goBack(); }   // Back (Esc), as in Dev
+    if (open || e.defaultPrevented) return;
+    if (S.selected) { e.preventDefault(); goBack(); }   // Back (Esc), as in Dev
     return;
   }
   // Ctrl/\u2318+S saves the open network's configuration, as in Dev
-  if ((e.ctrlKey || e.metaKey) && (e.key == 's' || e.key == 'S') && S.selected && !modal){
+  if ((e.ctrlKey || e.metaKey) && (e.key == 's' || e.key == 'S') && S.selected && !open){
     e.preventDefault();
     saveConfig();
   }
-});
+}, true);
 
 // ---- public address of this host, when it is its own lighthouse ----
 function togglePublicAddr(){
-  if ($(ME).find('.f-amlighthouse').prop('checked')) $(ME).find('.publicaddr').removeAttr('hidden');
+  if (swOn('amlighthouse')) $(ME).find('.publicaddr').removeAttr('hidden');
   else $(ME).find('.publicaddr').attr('hidden', true);
 }
-$(ME).find('.f-amlighthouse').change(togglePublicAddr);
 
 // ---- Add a phone: Mode A of ENROLLMENT.md (one scan) ----
 // add_phone signs the cert and returns the join payload, private key
 // included. The key lives only in PHONE (this page's memory) until the code
-// expires or the dialog closes; then it is dropped. Nothing is stored.
+// expires or the drawer closes; then it is dropped. Nothing is stored.
 var PHONE = null;   // { join, url, deadline, timer }
 
 function wipePhone(){
@@ -1098,22 +1271,46 @@ function mobileNebulaYAML(j){
     '  inbound:\n    - port: any\n      proto: icmp\n      host: any\n';
 }
 
+// The phone's steps share one drawer; each step fills its body.
+function phoneDrawer(title){
+  if (POPH && POPH.kind == 'drawer'){
+    POPH.el.querySelector('h2').textContent = title;
+    POPH.body.textContent = '';
+    return POPH.body;
+  }
+  closeModal();
+  var h = UI.drawer({ title: title, body: document.createElement('div'), from: ME.querySelector('.addphonebutton'),
+    onClose: function(){ if (POPH === h) { POPH = null; afterClose(); } } });
+  if (!h) return null;
+  POPH = h;
+  POPH.kind = 'drawer';
+  POPH.body.textContent = '';
+  return POPH.body;
+}
+function field(label, cls, help, tag){
+  var f = UI.field({ label: label, type: tag || 'text', help: help });
+  f.input.classList.add(cls);
+  return f;
+}
+
 function phoneStep1(err, fix){
-  var card = $(ME).find('.popmeup').empty();
-  var d = $('<div class="nbdlg phonedlg">' +
-    '<div class="nbdlg-head"><span class="nbdlg-title">Add a phone</span><button class="nbdlg-x" title="Close">&#10005;</button></div>' +
-    '<div class="nbdlg-body">' +
-      '<label><span class="lbl">phone name</span><input type="text" class="ph-name" maxlength="64" placeholder="e.g. Alex’s iPhone"></label>' +
-      '<label><span class="lbl">extra groups (optional)</span><input type="text" class="ph-groups" placeholder="Comma separated — member and phone are always added"></label>' +
-      '<label class="ph-publabel" hidden><span class="lbl">the phone\u2019s public key</span><textarea class="ph-pub" spellcheck="false" placeholder="-----BEGIN NEBULA X25519 PUBLIC KEY-----&#10;…&#10;-----END NEBULA X25519 PUBLIC KEY-----"></textarea></label>' +
-      '<div class="nb-hint ph-explain"></div>' +
-      '<button type="button" class="ph-modeswitch"></button>' +
-      '<div class="ph-b1"><button type="button" class="btn" disabled>Invite over home Wi-Fi</button><span class="nb-hint ph-b1why"></span></div>' +
-      '<div class="nbdlg-err" hidden></div>' +
-      '<div class="ph-fix" hidden></div>' +
-    '</div>' +
-    '<div class="nbdlg-foot"><button class="btn ph-cancel">Cancel</button><button class="btn btn-primary ph-make">Make join code</button></div>' +
-  '</div>');
+  var body = phoneDrawer('Add a phone');
+  if (!body) return;
+  var d = $('<div class="phonedlg"></div>');
+  var fName = field('Phone name', 'ph-name', 'e.g. Alex’s iPhone');
+  fName.input.maxLength = 64;
+  var fGroups = field('Extra groups (optional)', 'ph-groups', 'Comma separated — member and phone are always added');
+  var fPub = field('The phone\u2019s public key', 'ph-pub', null, 'textarea');
+  fPub.input.spellcheck = false;
+  fPub.input.placeholder = '-----BEGIN NEBULA X25519 PUBLIC KEY-----\n…\n-----END NEBULA X25519 PUBLIC KEY-----';
+  fPub.classList.add('ph-publabel');
+  d.append(fName, fGroups, fPub,
+    $('<p class="neb-hint ph-explain"></p>'),
+    $('<button type="button" class="nb-btn quiet ph-modeswitch"></button>'),
+    $('<div class="ph-b1"><button type="button" class="nb-btn secondary" disabled>Invite over home Wi-Fi</button><span class="neb-hint ph-b1why"></span></div>'),
+    $('<p class="neb-err ph-err" role="alert" hidden></p>'),
+    $('<div class="ph-fix" hidden></div>'),
+    $('<div class="nb-foot"><button type="button" class="nb-btn secondary ph-cancel">Cancel</button><button type="button" class="nb-btn main ph-make">Make join code</button></div>'));
   // Mode A (default): Newbound makes the key. B2: the phone made its own and
   // only its public key comes here (ENROLLMENT §3.2).
   function setMode(b2){
@@ -1130,31 +1327,30 @@ function phoneStep1(err, fix){
   d.find('.ph-b1why').text('Coming later: it needs a Newbound platform decision. Pasting the phone\u2019s public key keeps its key on the phone too.' +
     (isLoopback(S.info && S.info.http_address) ? ' (Newbound also isn\u2019t reachable on your network yet.)' : ''));
   setMode(false);
-  d.find('.nbdlg-x, .ph-cancel').click(closeModal);
+  d.find('.ph-cancel').click(closeModal);
   d.find('.ph-make').click(makePhone);
   d.find('.ph-name').on('keydown', function(e){ if (e.key == 'Enter') makePhone(); });
-  card.append(d);
-  $(ME).find('.nb-modal').removeAttr('hidden');
+  $(body).append(d);
   if (err) phoneErr(err, fix);
   d.find('.ph-name').focus();
 }
 
 function phoneErr(msg, fix){
-  var card = $(ME).find('.popmeup');
-  card.find('.nbdlg-err').removeAttr('hidden').text(msg);
+  var card = $(POPH ? POPH.body : ME);
+  card.find('.ph-err').removeAttr('hidden').text(msg);
   var box = card.find('.ph-fix').empty().attr('hidden', true);
   if (fix){
-    box.removeAttr('hidden').append($('<button class="btn"></button>').text(fix.label).click(function(){ closeModal(); fix.go(); }));
+    box.removeAttr('hidden').append($('<button type="button" class="nb-btn secondary"></button>').text(fix.label).click(function(){ closeModal(); fix.go(); }));
   }
 }
 
 function gotoTab(tab, focus){
-  $(ME).find('.nb-tab[data-tab=' + tab + ']').click();
+  selectTab(tab);
   if (focus) setTimeout(function(){ $(ME).find(focus).focus(); }, 50);
 }
 
 function makePhone(){
-  var card = $(ME).find('.popmeup');
+  var card = $(POPH ? POPH.body : ME);
   var name = (card.find('.ph-name').val() || '').trim();
   var groups = (card.find('.ph-groups').val() || '').trim();
   var b2 = !!card.find('.phonedlg').data('b2');
@@ -1162,7 +1358,7 @@ function makePhone(){
   if (!name) return phoneErr('Give the phone a name first.');
   if (b2 && !pub) return phoneErr('Paste the public key the phone shows.');
   if (S.dirty) return phoneErr('Save your changes first — the phone gets the saved lighthouses.', { label: 'Save configuration', go: saveConfig });
-  card.find('.nbdlg-err').attr('hidden', true);
+  card.find('.ph-err').attr('hidden', true);
   busy('.ph-make', true);
   send_add_phone(S.selected, name, groups, pub, function(result){
     busy('.ph-make', false);
@@ -1171,7 +1367,7 @@ function makePhone(){
       var r = result && result.data && result.data.reason;
       var fix = null;
       if (r == 'no_lighthouse'){
-        var self = $(ME).find('.f-amlighthouse').prop('checked');
+        var self = swOn('amlighthouse');
         fix = self ? { label: 'Open the Service tab', go: function(){ gotoTab('svc', '.f-publicaddr'); } }
                    : { label: 'Open the Lighthouses tab', go: function(){ gotoTab('lh'); } };
       }
@@ -1199,33 +1395,32 @@ function makePhone(){
 
 function phoneStep2(qrErr){
   var j = PHONE.join, url = PHONE.url, long = url.length > 1800;
-  var card = $(ME).find('.popmeup').empty();
-  var d = $('<div class="nbdlg phonedlg">' +
-    '<div class="nbdlg-head"><span class="nbdlg-title">Add a phone</span><button class="nbdlg-x" title="Close">&#10005;</button></div>' +
-    '<div class="nbdlg-body">' +
-      '<div class="ph-meta"></div>' +
-      '<div class="ph-qrbox"><div class="ph-qr blurred"></div><button class="btn btn-primary ph-show">Show code</button></div>' +
-      '<div class="nb-hint ph-long" hidden>This code is long, so the QR is dense. If the phone can’t read it, use the file or the link.</div>' +
+  var body = phoneDrawer('Add a phone');
+  if (!body) return;
+  var d = $('<div class="phonedlg">' +
+      '<p class="ph-meta"></p>' +
+      '<div class="ph-qrbox"><div class="ph-qr blurred"></div><button type="button" class="nb-btn main ph-show">Show code</button></div>' +
+      '<p class="neb-hint ph-long" hidden>This code is long, so the QR is dense. If the phone can’t read it, use the file or the link.</p>' +
       '<div class="ph-actions">' +
-        '<button class="btn ph-dl">Download .nbjoin</button>' +
-        '<button class="btn ph-copy">Copy link</button>' +
-        '<button class="btn ph-yaml" title="A nebula YAML for Defined Networking’s Mobile Nebula app">Download for Mobile Nebula</button>' +
+        '<button type="button" class="nb-btn secondary ph-dl">Download .nbjoin</button>' +
+        '<button type="button" class="nb-btn secondary ph-copy">Copy link</button>' +
+        '<button type="button" class="nb-btn secondary ph-yaml" title="A nebula YAML for Defined Networking’s Mobile Nebula app">Download for Mobile Nebula</button>' +
       '</div>' +
-      '<div class="nb-hint ph-scanhint">Scan with the phone’s camera once nebula mobile is installed. Until then, the Mobile Nebula file works with Defined Networking’s app. The files hold the phone’s private key: send them only to the phone, then delete them.</div>' +
-    '</div>' +
-    '<div class="nbdlg-foot"><button class="btn btn-primary ph-done">Done</button></div>' +
+      '<p class="neb-hint ph-scanhint">Scan with the phone’s camera once nebula mobile is installed. Until then, the Mobile Nebula file works with Defined Networking’s app. The files hold the phone’s private key: send them only to the phone, then delete them.</p>' +
+      '<div class="nb-foot"><button type="button" class="nb-btn main ph-done">Done</button></div>' +
   '</div>');
   d.find('.ph-meta').append($('<b></b>').text(j.device_name), document.createTextNode(' · ' + j.ip.split('/')[0] + ' on ' + j.network + ' · '),
     $('<span class="ph-when"></span>').append(document.createTextNode('code disappears in '), $('<span class="ph-left"></span>')));
   if (long){ d.find('.ph-actions').insertBefore(d.find('.ph-qrbox')); d.find('.ph-long').removeAttr('hidden'); }
   if (qrErr) d.find('.ph-qrbox').empty().append($('<div class="ph-expired"></div>').text(qrErr + ' Use the file or the link instead.'));
   else d.find('.ph-qr').html(qrSVG(url));
-  d.find('.ph-show').click(function(){ d.find('.ph-qr').removeClass('blurred'); $(this).remove(); });
+  d.find('.ph-show').click(function(){ d.find('.ph-qr').removeClass('blurred'); $(this).remove(); d.find('.ph-dl').focus(); });
   d.find('.ph-dl').click(function(){ if (PHONE) download(j.network + '-' + slug(j.device_name) + '.nbjoin', PHONE.url + '\n', 'application/octet-stream'); });
   d.find('.ph-copy').click(function(){ if (PHONE) copyText(PHONE.url, $(this)); });
   d.find('.ph-yaml').click(function(){ if (PHONE) download(j.network + '-' + slug(j.device_name) + '.yml', mobileNebulaYAML(PHONE.join), 'application/x-yaml'); });
-  d.find('.nbdlg-x, .ph-done').click(closeModal);
-  card.append(d);
+  d.find('.ph-done').click(closeModal);
+  $(body).append(d);
+  d.find('.ph-show').focus();
   function tick(){
     if (!PHONE) return;
     var left = Math.max(0, Math.round((PHONE.deadline - Date.now()) / 1000));
@@ -1249,24 +1444,22 @@ function phoneStep2(qrErr){
 // (Defined Networking's Mobile Nebula: paste the certificate and the CA).
 function certStep(qrErr){
   var j = PHONE.join, url = PHONE.url;
-  var card = $(ME).find('.popmeup').empty();
-  var d = $('<div class="nbdlg phonedlg certdlg">' +
-    '<div class="nbdlg-head"><span class="nbdlg-title">Phone key signed</span><button class="nbdlg-x" title="Close">&#10005;</button></div>' +
-    '<div class="nbdlg-body">' +
-      '<div class="ph-meta"></div>' +
+  var body = phoneDrawer('Phone key signed');
+  if (!body) return;
+  var d = $('<div class="phonedlg certdlg">' +
+      '<p class="ph-meta"></p>' +
       '<div class="ph-qrbox"><div class="ph-qr"></div></div>' +
       '<div class="ph-actions">' +
-        '<button class="btn ph-dl">Download .nbjoin</button>' +
-        '<button class="btn ph-copy">Copy link</button>' +
+        '<button type="button" class="nb-btn secondary ph-dl">Download .nbjoin</button>' +
+        '<button type="button" class="nb-btn secondary ph-copy">Copy link</button>' +
       '</div>' +
-      '<div class="nb-hint">nebula mobile: scan this or open the link on the phone that made the key. Nothing in it is secret.</div>' +
+      '<p class="neb-hint">nebula mobile: scan this or open the link on the phone that made the key. Nothing in it is secret.</p>' +
       '<div class="ph-dnn">' +
-        '<div class="lbl">Defined Networking\u2019s Mobile Nebula, by hand</div>' +
-        '<div class="nb-hint ph-dnnhint"></div>' +
-        '<div class="ph-actions"><button class="btn ph-copycert">Copy certificate</button><button class="btn ph-copyca">Copy CA</button></div>' +
+        '<h3 class="nb-mlabel">Defined Networking\u2019s Mobile Nebula, by hand</h3>' +
+        '<p class="neb-hint ph-dnnhint"></p>' +
+        '<div class="ph-actions"><button type="button" class="nb-btn secondary ph-copycert">Copy certificate</button><button type="button" class="nb-btn secondary ph-copyca">Copy CA</button></div>' +
       '</div>' +
-    '</div>' +
-    '<div class="nbdlg-foot"><button class="btn btn-primary ph-done">Done</button></div>' +
+      '<div class="nb-foot"><button type="button" class="nb-btn main ph-done">Done</button></div>' +
   '</div>');
   d.find('.ph-meta').append($('<b></b>').text(j.device_name), document.createTextNode(' \u00b7 ' + j.ip.split('/')[0] + ' on ' + j.network + ' \u00b7 key fingerprint ' + j.pubkey_fingerprint.slice(0, 12) + '\u2026'));
   var lh = (j.lighthouses || []).map(function(l){ return l.nebula_ip + ' \u2192 ' + l.addrs.join(', '); }).join('; ');
@@ -1277,8 +1470,8 @@ function certStep(qrErr){
   d.find('.ph-copy').click(function(){ copyText(url, $(this)); });
   d.find('.ph-copycert').click(function(){ copyText(j.cert, $(this)); });
   d.find('.ph-copyca').click(function(){ copyText(j.ca, $(this)); });
-  d.find('.nbdlg-x, .ph-done').click(closeModal);
-  card.append(d);
+  d.find('.ph-done').click(closeModal);
+  $(body).append(d);
 }
 
 $(ME).find('.addphonebutton').click(function(){ phoneStep1(); });
