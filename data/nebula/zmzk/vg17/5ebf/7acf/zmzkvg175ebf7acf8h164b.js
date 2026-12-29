@@ -50,6 +50,9 @@ $(ME).find('.createnewnetworkbutton').click(function(){
   if (ME.DATA.save) ME.DATA.save(v);
 });
 
-$(ME).find('.closenwbutton, .cancelbutton').click(function(){
+$(ME).find('.cancelbutton').click(function(){
   if (ME.DATA.close) ME.DATA.close();
 });
+
+// Enter in a field does what the main button does
+$(ME).find('input').on('keydown', function(e){ if (e.key == 'Enter') $(ME).find('.createnewnetworkbutton').click(); });

@@ -1,0 +1,28 @@
+{
+ "about": "This repo's app for Newbound's kit-move suite (mraiser/newbound tools/kitmove). Run from a Newbound checkout with KITMOVE_APP_DIRS=<this folder>; see README.md here.",
+ "apps": {
+  "nebula": {
+   "root": "nebula.nebula",
+   "follow": [
+    "nebula.network",
+    "nebula.member",
+    "nebula.lighthouse"
+   ],
+   "guide": "docs/guide.md",
+   "how": "docs/how-it-works.md",
+   "libs": [
+    "nebula"
+   ],
+   "crates": {
+    "nebula": "nebula"
+   },
+   "safe_args": {
+    "nebula.nebula.info": {}
+   },
+   "manual": {
+    "NEB-18": "the alert kind lives in the kit's Alert settings under the bell (app.alerts, _ASSETS/alerts.json): unchanged by the move; firing it needs a real tunnel that stops by itself",
+    "NEB-38": "needs a peer without the Nebula app: Install on this peer streams the library and builds its Rust there, then Reboot device; by hand on two devices"
+   }
+  }
+ }
+}

@@ -1,17 +1,9 @@
-<div class="nbdlg">
-  <div class="nbdlg-head">
-    <span class="nbdlg-title">New network</span>
-    <button class="nbdlg-x closenwbutton" title="Close">&#10005;</button>
-  </div>
-  <div class="nbdlg-body">
-    <label><span class="lbl">name</span><input type="text" id="nwname" placeholder="Network name"></label>
-    <label><span class="lbl">subnet prefix</span><input type="text" id="nwsubnet" placeholder="Example: 192.168.100.X/24"></label>
-    <label><span class="lbl">port</span><input type="number" id="nwport" placeholder="UDP port"></label>
-    <div class="nbdlg-warn portwarn" role="status" hidden></div>
-    <div class="nbdlg-err" hidden></div>
-  </div>
-  <div class="nbdlg-foot">
-    <button class="btn cancelbutton">Cancel</button>
-    <button class="btn btn-primary createnewnetworkbutton">Create network</button>
-  </div>
+<div class='nb-field'><label class='nb-label' for='nwname'>Name</label><input type='text' class='nb-input' id='nwname' autocomplete='off' aria-describedby='nwname-h'><p class='nb-help' id='nwname-h'>Network name</p></div>
+<div class='nb-field'><label class='nb-label' for='nwsubnet'>Subnet prefix</label><input type='text' class='nb-input' id='nwsubnet' autocomplete='off' aria-describedby='nwsubnet-h'><p class='nb-help' id='nwsubnet-h'>Example: 192.168.100.X/24</p></div>
+<div class='nb-field'><label class='nb-label' for='nwport'>Port</label><input type='number' class='nb-input' id='nwport' aria-describedby='nwport-h'><p class='nb-help' id='nwport-h'>UDP port</p></div>
+<p class='neb-warn portwarn' role='status' hidden></p>
+<p class='neb-err nbdlg-err' role='alert' hidden></p>
+<div class='nb-foot'>
+  <button type='button' class='nb-btn secondary cancelbutton'>Cancel</button>
+  <button type='button' class='nb-btn main createnewnetworkbutton'>Create network</button>
 </div>
