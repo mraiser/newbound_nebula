@@ -1,217 +1,147 @@
-/* Nebula app — kit dialect (app.tokens contract v1). Layout only:
-   every color and type role comes from the tokens. */
+/* Nebula on the kit (DESIGN.md v1.15, the Nebula rollout design with Alex's
+   Dec 20-22 answers): the header, the fields, switches, buttons, tables,
+   popovers, drawer, states, toasts and banners are the kit's (app.ui,
+   app:header). This is only the page's own layout, in the kit's tokens
+   (§X.14). Class names are .neb-*, so they never meet the kit's .nb-*. The
+   older-Newbound block keeps docs/kit.md's numbers: an older app.ui may not
+   have these tokens. */
 
-/* one control height for buttons, selects and text inputs, so every row
-   shares a baseline and edge (#13) */
-.nb-app { --nb-ctl-h: 32px; color-scheme: dark; }
-.nb-app { display: flex; flex-direction: column; height: 100vh; background: var(--ground); color: var(--text); }
-.nb-app .mono { font-family: var(--mono); }
+.neb { display: flex; flex-direction: column; height: 100vh; background: var(--ground); color: var(--text); }
+.neb[hidden], .neb [hidden] { display: none !important; }
+/* on an older Newbound (docs/kit.md, "needs a newer Newbound") */
+.neb-old { min-height: 100vh; padding: 24px; box-sizing: border-box; background: var(--ground); color: var(--text); font-family: var(--sans); }
+.neb-old h1 { margin: 0 0 8px; font-size: 20px; font-weight: 500; }
+.neb-old p { margin: 0 0 8px; max-width: 860px; font-size: 14px; line-height: 1.5; color: var(--text-dim); }
+.neb-old a { color: var(--accent); }
 
-/* header */
-.nb-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
-.nb-home { color: var(--text-dim); text-decoration: none; font-size: 18px; }
-.nb-home:hover { color: var(--accent); }
-/* back: the Dev editors' pattern (fe-back) - top-left, before the title */
-.nb-back { font: 12px var(--mono); color: var(--text-dim); border: 1px solid var(--line); border-radius: 8px;
-  padding: 0 10px; height: 28px; background: var(--ground); cursor: pointer; }
-.nb-back:hover { color: var(--accent); border-color: var(--accent-dim); }
-.nb-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.nb-title { font-family: var(--disp); font-size: 16px; letter-spacing: 0.06em; }
-/* The shared app:home mark (18px) and the title (16px) share one text baseline,
-   as Dev's .fr-title does; centring the two boxes left the mark ~2px low.
-   Back takes the mark's place while a network is open (one or the other shows). */
-.nb-brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.nb-brand .nb-title { line-height: 1; } /* keeps the pair as tall as the mark alone: the header stays 47px */
-.nb-crumb { color: var(--text-dim); }
-.nb-crumb b { color: var(--text); font-weight: 600; }
-.nb-spacer { flex: 1; }
-.nb-peerbox { display: flex; align-items: center; gap: 8px; }
-.nb-peerbox select { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; }
+.neb-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.neb-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-24); }
+/* forms and lists in the 860 px column (§X.5) */
+.neb-col { max-width: var(--content-narrow); margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-24); }
+.neb-sec { display: flex; flex-direction: column; gap: var(--space-12); }
+.neb-sec > h2, .neb-sechead h2 { margin: 0; }
+.neb-row { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+.neb-grow { flex: 1; }
+.neb-hint { margin: 0; color: var(--text-dim); font: 400 13px/20px var(--sans); max-width: 760px; }
+.neb-hint a { color: var(--accent); }
+/* a warning: words in --text, with ⚠ (§X.7: amber is for acting here) */
+.neb-warn { margin: 0; color: var(--text); font: 400 13px/20px var(--sans); }
+.neb-warn::before { content: '\26A0'; margin-right: var(--space-8); color: var(--danger-text); }
 
-/* status strip */
-.nb-status { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--panel-2); border-bottom: 1px solid var(--line); }
-.nb-status.ok .nb-status-msg { color: var(--good); }
-.nb-status.err .nb-status-msg { color: var(--danger); }
-.nb-status.busy .nb-status-msg { color: var(--text-dim); }
-.nb-status-msg { white-space: pre-wrap; word-break: break-word; }
-.nb-status-x { margin-left: auto; color: var(--text-faint); }
-.nb-status-x:hover { color: var(--text); }
+/* Select Peer (kept as it was; a control row under the header) */
+.neb-peerbox { display: flex; }
+.neb-peerbox .injectselect { display: flex; flex-direction: column; gap: var(--space-4); }
+.neb-peerbox .textinputlabel, .neb-pop-ctl .textinputlabel { margin: 0; color: var(--text-dim); font: 400 13px/20px var(--sans); text-transform: none; letter-spacing: 0; }
+.neb-pop-ctl .injectselect { display: flex; flex-direction: column; gap: var(--space-4); }
+.neb-peerbox select, .neb-pop-ctl select { box-sizing: border-box; height: var(--control-height); min-width: 220px; padding: 0 var(--space-8);
+  border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--ground); color: var(--text); font: 400 13px/20px var(--sans); }
+.neb-peerbox select:focus-visible, .neb-pop-ctl select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* main + panels */
-.nb-main { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
-.nb-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.nb-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.nb-row-between { justify-content: space-between; }
-.nb-hint { color: var(--text-dim); font-size: 13px; line-height: 1.5; }
-.nb-hint a { color: var(--accent); }
-/* keep prose readable on wide screens (same measure as the callout) */
-.nb-tabpane .nb-hint, .nb-panel .nb-hint { max-width: 760px; }
-
-/* buttons. Primary rests at the full accent, like the Applications shelf
-   (sh-primary) and Dev's Save (#12): it used to rest at --accent-dim, which
-   read as disabled. Hover only brightens it a little. A disabled button
-   looks like Dev's disabled Save (panel + dim text), not a faded accent. */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box;
-  height: var(--nb-ctl-h); padding: 0 12px; border: 1px solid var(--line); border-radius: 4px;
-  background: var(--panel-2); color: var(--text); white-space: nowrap; cursor: pointer; }
-.btn:hover { border-color: var(--accent-dim); }
-.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--ground); font-weight: 600; }
-.btn-primary:hover { background: var(--accent); border-color: var(--accent); filter: brightness(1.08); }
-.btn[disabled], .btn[disabled]:hover { background: var(--panel-2); border-color: var(--line); color: var(--text-faint);
-  font-weight: 400; filter: none; cursor: default; }
-.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.btn kbd { font: 10px var(--mono); opacity: 0.75; }
-.btn-danger { color: var(--danger); }
-
-/* network list */
-.netrow { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 5px; margin-top: 8px; cursor: pointer; background: var(--panel-2); }
-.netrow:hover { border-color: var(--accent-dim); }
-.netrow .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-faint); }
-.netrow .dot.on { background: var(--good); }
-.netrow .netname { font-weight: 600; }
-.netrow .badge { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 8px; border: 1px solid var(--line); color: var(--text-dim); }
-.netrow .badge.owner { color: var(--accent); border-color: var(--accent-dim); }
-
-/* tabs */
-.nb-tabs { display: flex; align-items: center; gap: 2px; padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
-.nb-tab { padding: 10px 16px; color: var(--text-dim); border-bottom: 2px solid transparent; }
-.nb-tab:hover { color: var(--text); }
-.nb-tab.selected { color: var(--accent); border-bottom-color: var(--accent); }
-.nb-tabpane { display: flex; flex-direction: column; gap: 12px; padding: 16px; overflow-y: auto; flex: 1; }
-.networkpage { padding: 0; gap: 0; }
-/* Save lives at the right of the network's tab bar, like Dev's workbench
-   (wb-chipbar: facet tabs left, state + Save right) (#15) */
-.nb-tabactions { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
-.nb-dirty { font: 11px var(--mono); color: var(--text-dim); }
-.nb-dirty.dirty { color: var(--accent); }
-
-/* switches */
-.nb-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
-.nb-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.nb-slider { width: 34px; height: 18px; border-radius: 9px; background: var(--panel-3); border: 1px solid var(--line); position: relative; transition: background 0.15s; }
-.nb-slider::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--text-dim); transition: transform 0.15s, background 0.15s; }
-/* checked toggles at the full accent (#14), same reason as .btn-primary */
-.nb-switch input:checked + .nb-slider { background: var(--accent); border-color: var(--accent); }
-.nb-switch input:checked + .nb-slider::after { transform: translateX(16px); background: var(--ground); }
-.nb-switch input:focus-visible + .nb-slider { outline: 2px solid var(--accent); outline-offset: 2px; }
-.nb-switch.busy { opacity: 0.5; pointer-events: none; }
-
-/* forms */
-.nb-form { display: flex; flex-direction: column; gap: 10px; max-width: 460px; }
-.nb-form label { display: flex; flex-direction: column; gap: 4px; }
-.nb-form input[type=text], .nb-form input[type=number], .nb-modal-card input[type=text], .nb-modal-card input[type=number] {
-  box-sizing: border-box; height: var(--nb-ctl-h); background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; color: var(--text); padding: 0 9px; }
-.nb-form input[type=checkbox] { width: 16px; height: 16px; }
-.f-yaml { background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; color: var(--text); padding: 8px; min-height: 220px; }
-
-/* tables */
-.nb-table { width: 100%; border-collapse: collapse; }
-.nb-table th { text-align: left; font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); padding: 6px 8px; border-bottom: 1px solid var(--line); }
-.nb-table td { padding: 8px; border-bottom: 1px solid var(--line-soft); }
-.nb-table .peerid { font-family: var(--mono); font-size: 11px; color: var(--text-faint); }
-.nb-table .rowbtn { color: var(--text-dim); padding: 2px 6px; }
-.nb-table .rowbtn:hover { color: var(--accent); }
-.nb-table .rowbtn.danger:hover { color: var(--danger); }
-.nb-empty { color: var(--text-faint); padding: 10px 0; }
-
-/* modal */
-.nb-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; z-index: 50; }
-.nb-modal-card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 340px; max-width: 92vw; max-height: 88vh; overflow-y: auto; }
-
-/* shared dialog chrome for the popup controls (styles inject globally) */
-.nbdlg { display: flex; flex-direction: column; color: var(--text); }
-.nbdlg-head { display: flex; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); }
-.nbdlg-title { font-family: var(--disp); letter-spacing: 0.04em; }
-.nbdlg-x { margin-left: auto; color: var(--text-faint); }
-.nbdlg-x:hover { color: var(--text); }
-.nbdlg-body { display: flex; flex-direction: column; gap: 10px; padding: 14px; min-width: 300px; }
-.nbdlg-body label { display: flex; flex-direction: column; gap: 4px; }
-.nbdlg-body input { box-sizing: border-box; height: var(--nb-ctl-h); background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; color: var(--text); padding: 0 9px; }
-.nbdlg-err { color: var(--danger); font-size: 13px; }
-.nbdlg-warn { color: var(--accent); font-size: 13px; line-height: 1.45; }
-.nbdlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--line); }
-
-/* supervised tunnel row */
-.nb-runrow { gap: 12px; }
-.tunnelstate { display: inline-flex; align-items: center; gap: 8px; color: var(--text-dim); }
-.tunnelstate .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-faint); }
-.tunnelstate .dot.on { background: var(--good); }
-.btn.svc-stopnow { color: var(--danger); }
-
-/* install-by-URL row */
-.engine-byurl .f-releaseurl { flex: 1; min-width: 260px; box-sizing: border-box; height: var(--nb-ctl-h); background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; color: var(--text); padding: 0 9px; }
-
-/* engine install row (#13): label above each select, and the selects and
-   Install share one bottom edge and one height */
+/* the engine row (Alex, Dec 20: call 2 B, one line at the top of the home) */
+.nebulaversion { font: 400 13px/20px var(--mono); color: var(--text); margin-right: var(--space-8); }
 .engine-install { align-items: flex-end; }
-.nb-field { display: inline-flex; flex-direction: column; gap: 4px; }
-.nb-select { box-sizing: border-box; height: var(--nb-ctl-h); min-width: 120px; padding: 0 28px 0 9px; border: 1px solid var(--line);
-  border-radius: 4px; background-color: var(--panel-2); color: var(--text); color-scheme: dark; font: inherit; cursor: pointer;
-  appearance: none; -webkit-appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--text-dim) 50%), linear-gradient(135deg, var(--text-dim) 50%, transparent 50%);
-  background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
-.nb-select:hover { border-color: var(--accent-dim); }
-.nb-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .engine-install .updatemsg:empty { display: none; }
 .engine-install .updatemsg { align-self: center; }
-.nb-warn { color: var(--accent); font-size: 13px; line-height: 1.5; }
+.engine-install .nb-input { min-width: 160px; }
+.engine-byurl .f-releaseurl { flex: 1; min-width: 260px; }
 
-/* network facts (owner, expiry) */
-.nb-facts { display: flex; flex-direction: column; gap: 6px; }
+/* networks: 40 px list rows, a dot and its word, pills in place of badges (§X.4, §X.7) */
+.foundnetworks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-soft); }
+.foundnetworks > li { border-bottom: 1px solid var(--line-soft); }
+.neb-net { display: flex; align-items: center; gap: var(--space-12); width: 100%; min-height: var(--row-height); padding: 0 var(--space-8);
+  border: 0; background: transparent; color: var(--text); font: 400 13px/20px var(--sans); text-align: left; cursor: pointer; border-radius: var(--radius-control); }
+.neb-net:hover { background: var(--panel-2); }
+.neb-net:focus:not(:focus-visible) { outline: none; }
+.neb-net:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.neb-net-name { font-weight: 500; }
+.neb-net .nb-pill { margin-left: 0; }
+.neb-empty { margin: 0; padding: var(--space-12) 0; color: var(--text-dim); font: 400 13px/20px var(--sans); }
 
-/* Run now fix-it callout (#2): one sentence, the command, a Copy button;
-   the tunnel's raw output only under Details */
-.nb-callout { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--accent-dim);
-  border-left: 3px solid var(--accent); border-radius: 6px; background: var(--panel); max-width: 760px; }
-.runfix-how { line-height: 1.5; }
-.nb-cmd { display: flex; align-items: center; gap: 8px; }
-.nb-cmd code { flex: 1; min-width: 0; box-sizing: border-box; min-height: var(--nb-ctl-h); display: flex; align-items: center;
-  padding: 4px 10px; font: 12px var(--mono); background: var(--ground); border: 1px solid var(--line); border-radius: 4px;
-  white-space: normal; overflow-wrap: anywhere; line-height: 1.5; user-select: all; }
-.runfix-details summary { cursor: pointer; color: var(--text-dim); font-size: 13px; }
-.runfix-details pre { margin: 8px 0 0; padding: 8px 10px; max-height: 180px; overflow: auto; font: 11px/1.5 var(--mono);
-  color: var(--text-dim); background: var(--ground); border: 1px solid var(--line); border-radius: 4px; white-space: pre-wrap; word-break: break-word; }
+/* a network: its tabs in a row under the header (the header can't hold a
+   path and tabs at once: a kit gap), with the save state at its end */
+.neb-tabs { display: flex; align-items: stretch; gap: 0; height: 40px; padding: 0 var(--space-16); border-bottom: 1px solid var(--line); background: var(--ground); flex: none; }
+.neb-tab { position: relative; height: 100%; padding: 0 var(--space-12); border: 0; background: transparent; color: var(--text-dim); font: 500 14px/20px var(--sans); cursor: pointer; }
+.neb-tab:hover { color: var(--text); }
+.neb-tab[aria-selected="true"] { color: var(--text); }
+.neb-tab[aria-selected="true"]::after { content: ''; position: absolute; left: var(--space-12); right: var(--space-12); bottom: -1px; height: 2px; background: var(--accent); }
+.neb-tab:focus:not(:focus-visible) { outline: none; }
+.neb-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.neb-dirty { margin-left: auto; align-self: center; color: var(--text-dim); font: 400 13px/20px var(--sans); white-space: nowrap; }
+.neb-dirty.dirty { color: var(--text); }
+.neb-certwarn:empty { display: none; }
+.neb-pane { display: flex; flex-direction: column; gap: var(--space-16); }
+.neb-sechead { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; min-height: var(--control-height); }
+.neb-i:empty { display: none; }
 
-/* certificate expiry banner (#5) */
-.nb-banner { padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel-2); color: var(--accent); line-height: 1.5; }
-.nb-banner.expired { color: var(--danger); }
-/* Add a phone (Phase 2) */
-.phonedlg { width: min(640px, 92vw); }
-.ph-meta { color: var(--text-dim); font-size: 13px; }
-.ph-meta b { color: var(--text); font-weight: 600; }
-.ph-meta .ph-left { font-family: var(--mono); color: var(--accent); }
-.ph-qrbox { position: relative; display: flex; justify-content: center; align-items: center; padding: 6px 0; }
+/* Service: facts as label / value rows (§X.9) */
+.neb-facts { margin: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.neb-facts > div { display: flex; gap: var(--space-12); font: 400 13px/20px var(--sans); }
+.neb-facts dt { flex: none; width: 96px; color: var(--text-dim); }
+.neb-facts dd { margin: 0; color: var(--text); }
+.tunnelstate { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--text); font: 400 13px/20px var(--sans); margin-right: var(--space-8); }
+.neb-runrow, .neb-switchrow { gap: var(--space-12); }
+.neb-swslot { display: inline-flex; }
+/* the kit's field brings its own 16 px under it (§X.11) */
+.neb-form { display: flex; flex-direction: column; max-width: 460px; }
+.neb-form > .neb-swslot { margin-bottom: var(--space-16); }
+.f-yaml { font-family: var(--mono); min-height: 220px; resize: vertical; }
+
+/* the fix-it box (§X.7: an error box, not amber) */
+.neb-fix { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12) var(--space-16); border: 1px solid var(--danger);
+  border-radius: var(--radius-card); background: var(--panel); max-width: 760px; }
+.neb-fix p { margin: 0; }
+.runfix-how { font: 400 13px/20px var(--sans); color: var(--text); }
+.runfix-how::before { content: '\26A0'; margin-right: var(--space-8); color: var(--danger-text); }
+.neb-cmd { display: flex; align-items: center; gap: var(--space-8); }
+.neb-cmd code { flex: 1; min-width: 0; box-sizing: border-box; min-height: var(--control-height); display: flex; align-items: center;
+  padding: var(--space-4) var(--space-8); font: 400 13px/20px var(--mono); background: var(--ground); border: 1px solid var(--line); border-radius: var(--radius-control);
+  white-space: normal; overflow-wrap: anywhere; user-select: all; }
+details summary { cursor: pointer; color: var(--text-dim); font: 400 13px/20px var(--sans); }
+details summary:hover { color: var(--text); }
+.runfix-details pre { margin: var(--space-8) 0 0; padding: var(--space-8); max-height: 180px; overflow: auto; font: 400 11px/16px var(--mono);
+  color: var(--text-dim); background: var(--ground); border: 1px solid var(--line); border-radius: var(--radius-control); white-space: pre-wrap; word-break: break-word; }
+.fwhint { max-width: 760px; }
+.fwhint > * + * { margin-top: var(--space-8); }
+.neb-offscreen { position: fixed; left: -9999px; top: 0; opacity: 0; }
+
+/* the dialogs' controls inside the kit's popover */
+.neb-pop-ctl { display: flex; flex-direction: column; }
+.neb-pop-ctl > :not(.nb-field):not(.nb-foot) { margin-bottom: var(--space-12); }
+.neb-pop-ctl .injectselect { margin-bottom: var(--space-4); }
+/* the form's own Cancel and main button, drawn as the popover's footer: edge to edge under the body */
+.neb-pop-ctl .nb-foot, .phonedlg .nb-foot { margin: var(--space-4) calc(-1 * var(--space-16)) calc(-1 * var(--space-16)); }
+.neb-err { margin: 0; color: var(--danger-text); font: 400 13px/20px var(--sans); }
+.neb-err::before { content: '\26A0'; margin-right: var(--space-8); }
+
+/* Add a phone, in the kit's drawer */
+.phonedlg { display: flex; flex-direction: column; }
+.phonedlg > :not(.nb-field):not(.nb-foot) { margin-bottom: var(--space-12); }
+.ph-meta { margin: 0; color: var(--text-dim); font: 400 13px/20px var(--sans); }
+.ph-meta b { color: var(--text); font-weight: 500; }
+.ph-meta .ph-left { font-family: var(--mono); color: var(--text); }
+.ph-qrbox { position: relative; display: flex; justify-content: center; align-items: center; padding: var(--space-4) 0; }
 /* a QR needs dark modules on a light quiet zone to scan: plain black on white, not theme tokens */
-.ph-qr svg { display: block; max-width: 100%; max-height: min(560px, max(360px, calc(88vh - 290px)));  /* never so small a phone camera can't read it */ width: auto; height: auto; }
-.certdlg .ph-qr svg { max-height: max(300px, calc(88vh - 420px)); }   /* room for the by-hand box */
+.ph-qr svg { display: block; width: 100%; max-width: 360px; height: auto; }
 .ph-qr.blurred { filter: blur(14px); opacity: 0.6; pointer-events: none; user-select: none; }
 .ph-show { position: absolute; }
-.ph-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.ph-expired { color: var(--text-dim); padding: 24px 12px; text-align: center; line-height: 1.5; border: 1px dashed var(--line); border-radius: 6px; }
-.ph-fix { display: flex; gap: 8px; }
-.nb-badge { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 1px 6px; margin-left: 6px;
-  border-radius: 8px; border: 1px solid var(--accent-dim); color: var(--accent); vertical-align: 1px; }
-/* Members (Phase 3) */
-.nb-table td.when { font-family: var(--mono); font-size: 11px; color: var(--text-dim); white-space: nowrap; }
-.nb-table td.when.soon { color: var(--accent); }
-.blockedbox { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-.blockedlist .nb-table td { color: var(--text-dim); }
-.blockedlist .fp { font-family: var(--mono); font-size: 11px; color: var(--text-faint); }
-/* Add a phone: B2 (the phone's own key) */
-.ph-modeswitch { align-self: flex-start; padding: 0; color: var(--accent); font-size: 13px; cursor: pointer; background: none; border: 0; }
-.ph-modeswitch:hover { text-decoration: underline; }
-.ph-b1 { display: flex; align-items: center; gap: 10px; padding-top: 2px; }
-.ph-b1 .nb-hint { font-size: 12px; }
-.ph-pub { box-sizing: border-box; width: 100%; min-height: 96px; padding: 8px 9px; font: 12px/1.5 var(--mono); color: var(--text);
-  background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; resize: vertical; }
-.ph-dnn { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); }
-.ph-dnn .ph-actions { margin-top: 2px; }
-/* ufw hint (Phase 5 QA): collapsed, since the rules may already exist */
-.fwhint { max-width: 760px; }   /* no flex on <details>: summary misbehaves in some browsers */
-.fwhint summary { cursor: pointer; color: var(--text-dim); font-size: 13px; }
-.fwhint summary:hover { color: var(--text); }
-.fwhint > * + * { margin-top: 8px; }
-.nb-offscreen { position: fixed; left: -9999px; top: 0; opacity: 0; }
+.ph-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.ph-expired { color: var(--text-dim); padding: var(--space-24) var(--space-12); text-align: center; font: 400 13px/20px var(--sans); border: 1px dashed var(--line); border-radius: var(--radius-card); }
+.ph-fix { display: flex; gap: var(--space-8); }
+.ph-pub { min-height: 96px; font-family: var(--mono); resize: vertical; }
+.ph-dnn { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); border: 1px solid var(--line); border-radius: var(--radius-card); }
+.ph-b1 { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; }
+.ph-modeswitch { align-self: flex-start; }
 
-/* a switch inside the config form lays out in a row, not the label column */
-.nb-form label.nb-switch { flex-direction: row; align-items: center; }
+/* phones (§X.13): the tab row scrolls sideways if it must; rows wrap */
+@media (max-width: 759px) {
+  .neb-scroll { padding: var(--space-16); }
+  .neb-tabs { padding: 0 var(--space-8); overflow-x: auto; }
+  .neb-tab { padding: 0 var(--space-8); }
+  .neb-tab[aria-selected="true"]::after { left: var(--space-8); right: var(--space-8); }
+  .neb-peerbox select { min-width: 0; width: 100%; }
+  .neb-peerbox .injectselect { flex: 1; }
+  .neb-facts dt { width: 72px; }
+  .neb-form { max-width: none; }
+  /* the tab row keeps its room for the tabs: the save state shows only when there's something to save */
+  .neb-dirty:not(.dirty) { display: none; }
+}

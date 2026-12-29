@@ -1,0 +1,1435 @@
+{
+ "source": "this checkout (06b22192ee)",
+ "taken": "2026-12-29 18:40:29",
+ "tasks": {
+  "no-engine": "pass",
+  "home": "pass",
+  "new-network": "pass",
+  "joined": "pass",
+  "signed-out": "pass",
+  "non-admin": "pass",
+  "old-newbound": "pass",
+  "no-ui-ready": "pass",
+  "theme-tabs": "fail",
+  "broken-folder": "pass",
+  "releases": "pass",
+  "install-url": "pass",
+  "service": "pass",
+  "run-stop": "pass",
+  "systemd": "pass",
+  "ufw": "pass",
+  "boot": "pass",
+  "save": "pass",
+  "discard": "pass",
+  "advanced": "pass",
+  "lighthouses": "pass",
+  "members": "pass",
+  "remove-member": "fail",
+  "phone-code": "pass",
+  "phone-own-key": "pass",
+  "phone-refused": "pass",
+  "select-peer": "pass",
+  "add-member": "pass",
+  "keyboard": "fail",
+  "narrow": "pass",
+  "theme-follows-person": "fail"
+ },
+ "calls": {
+  "boot": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.members(@via=exec,servicename=audit-net)",
+   "nebula.set_boot(@via=exec,enabled=True,servicename=audit-net)"
+  ],
+  "broken-folder": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.members(@via=exec,servicename=good-net)"
+  ],
+  "install-url": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.releases(@faked=fail,args={},id=<id>,lib=nebula)",
+   "nebula.install_release(@faked=fulfill,args={url,version},id=<id>,lib=nebula)"
+  ],
+  "releases": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "app.away(@via=exec,seq=0)",
+   "peer.info()",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.releases(@faked=fulfill,args={},id=<id>,lib=nebula)",
+   "nebula.install_release(@faked=fulfill,args={url,version},id=<id>,lib=nebula)"
+  ],
+  "keyboard": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "app.since(@via=exec,seq=0)"
+  ],
+  "lighthouses": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.members(@via=exec,servicename=audit-net)"
+  ],
+  "home": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)"
+  ],
+  "joined": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)"
+  ],
+  "new-network": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.port_status(@via=exec,port=<number>)",
+   "nebula.create_network(@faked=fulfill,args={name,port,subnet},id=<id>,lib=nebula)"
+  ],
+  "no-engine": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)"
+  ],
+  "no-ui-ready": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)"
+  ],
+  "non-admin": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "app.read(id=tasklists,lib=runtime)",
+   "peer.info()"
+  ],
+  "old-newbound": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.read(id=controls,lib=peer)",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)"
+  ],
+  "signed-out": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "app.read(id=tasklists,lib=runtime)",
+   "peer.info()"
+  ],
+  "theme-tabs": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "app.since(@via=exec,seq=0)"
+  ],
+  "members": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.members(@via=exec,servicename=audit-net)",
+   "nebula.endpoints(@via=exec,observe=,servicename=audit-net)",
+   "nebula.endpoints(@via=exec,observe=<uuid>,servicename=audit-net)",
+   "nebula.update_hosts(@via=exec,hosts=dict,servicename=audit-net)",
+   "nebula.set_firewall(@via=exec,mode=member,servicename=audit-net)"
+  ],
+  "narrow": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.members(@via=exec,servicename=audit-net)"
+  ],
+  "add-member": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.members(@via=exec,servicename=audit-net)",
+   "nebula.join_network(@via=exec,ca_crt=-----BEGIN NEBULA CERTIFICATE-----\nca\n-----END NEBULA CERTIF,groups=,host_crt=-----BEGIN NEBULA CERTIFICATE-----\nb\n-----END NEBULA CERTIFI,host_key=-----BEGIN NEBULA X25519 PRIVATE KEY-----\nb\n-----END NEBULA ,ipaddress=10.77.0.3/24,lighthouses=dict,owner=<uuid>,port=<number>,servicename=audit-net,subnet=10.77.0.X/24)",
+   "nebula.endpoints(@via=exec,observe=,servicename=audit-net)",
+   "nebula.endpoints(@via=exec,observe=<uuid>,servicename=audit-net)",
+   "nebula.update_hosts(@via=exec,hosts=dict,servicename=audit-net)",
+   "nebula.set_firewall(@via=exec,mode=member,servicename=audit-net)",
+   "nebula.add_member(@faked=fulfill,args={groups,ipaddress,peer,servicename},id=<id>,lib=nebula)"
+  ],
+  "select-peer": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)"
+  ],
+  "phone-code": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.members(@via=exec,servicename=audit-net)",
+   "nebula.add_phone(@faked=fulfill,args={device_name,groups,pubkey,servicename},id=<id>,lib=nebula)"
+  ],
+  "phone-own-key": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.members(@via=exec,servicename=audit-net)",
+   "nebula.add_phone(@faked=fulfill,args={device_name,groups,pubkey,servicename},id=<id>,lib=nebula)"
+  ],
+  "phone-refused": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.members(@via=exec,servicename=audit-net)",
+   "nebula.save_config(@via=exec,config=dict,servicename=audit-net)",
+   "app.since(@via=exec,seq=0)",
+   "nebula.add_phone(@faked=fulfill,args={device_name,groups,pubkey,servicename},id=<id>,lib=nebula)"
+  ],
+  "remove-member": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.members(@via=exec,servicename=audit-net)",
+   "nebula.remove_member(@via=exec,peer=phone-3f9a2c,servicename=audit-net)",
+   "nebula.update_blocklist(@via=exec,blocklist=dict,servicename=audit-net)",
+   "nebula.set_firewall(@via=exec,mode=member,servicename=audit-net)"
+  ],
+  "advanced": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.members(@via=exec,servicename=audit-net)"
+  ],
+  "discard": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.members(@via=exec,servicename=audit-net)"
+  ],
+  "save": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.members(@via=exec,servicename=audit-net)",
+   "nebula.save_config(@via=exec,config=dict,servicename=audit-net)"
+  ],
+  "run-stop": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.members(@via=exec,servicename=audit-net)",
+   "nebula.start(@faked=fulfill,args={servicename},id=<id>,lib=nebula)"
+  ],
+  "service": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "app.away(@via=exec,seq=0)",
+   "peer.info()",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)",
+   "nebula.members(@via=exec,servicename=audit-net)",
+   "nebula.start(@faked=fulfill,args={servicename},id=<id>,lib=nebula)"
+  ],
+  "systemd": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.members(@via=exec,servicename=audit-net)",
+   "nebula.info(@faked=fulfill,args={},id=<id>,lib=nebula)",
+   "nebula.install_service(@faked=fulfill,args={servicename},id=<id>,lib=nebula)",
+   "nebula.restart_service(@faked=fulfill,args={servicename},id=<id>,lib=nebula)"
+  ],
+  "ufw": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.members(@via=exec,servicename=audit-net)",
+   "nebula.info(@faked=fulfill,args={},id=<id>,lib=nebula)"
+  ],
+  "theme-follows-person": [
+   "app.read(id=controls,lib=nebula)",
+   "app.read(id=<record id>,lib=nebula)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "peer.info()",
+   "app.away(@via=exec,seq=0)",
+   "app.read(id=controls,lib=peer)",
+   "app.read(id=<record id>,lib=peer)",
+   "peer.peers()",
+   "nebula.info(@via=exec)"
+  ]
+ },
+ "screens": {
+  "broken-folder/broken-folder": [
+   "link “All apps”",
+   "combobox “”",
+   "button “Refresh”",
+   "button “Check for updates”",
+   "button “New network”"
+  ],
+  "install-url/install-url": [
+   "link “All apps”",
+   "combobox “”",
+   "button “✕”",
+   "button “Refresh”",
+   "button “Check for updates”",
+   "textbox “…or paste a release tarball URL (nebula-<os>-<arch>.tar.gz)”",
+   "button “Install from URL”",
+   "button “New network”"
+  ],
+  "releases/platform-warning": [
+   "link “All apps”",
+   "combobox “”",
+   "button “Refresh”",
+   "button “Check for updates”",
+   "combobox “version v1.10.0 v1.9.7”",
+   "combobox “platform darwin linux-amd64 linux-arm64”",
+   "button “Install”",
+   "textbox “…or paste a release tarball URL (nebula-<os>-<arch>.tar.gz)”",
+   "button “Install from URL”",
+   "button “New network”"
+  ],
+  "releases/releases": [
+   "link “All apps”",
+   "combobox “”",
+   "button “Refresh”",
+   "button “Check for updates”",
+   "combobox “version v1.10.0 v1.9.7”",
+   "combobox “platform darwin linux-amd64 linux-arm64”",
+   "button “Install”",
+   "textbox “…or paste a release tarball URL (nebula-<os>-<arch>.tar.gz)”",
+   "button “Install from URL”",
+   "button “New network”"
+  ],
+  "lighthouses/lighthouse-dialog": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “no changes”",
+   "button “Save configuration Ctrl+S” (disabled)",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Add lighthouse”",
+   "button “edit”",
+   "button “remove”",
+   "button “✕”",
+   "combobox “”",
+   "textbox “private ip”",
+   "textbox “public ip”",
+   "textbox “port”",
+   "button “Cancel”",
+   "button “Save lighthouse”"
+  ],
+  "lighthouses/lighthouses": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “no changes”",
+   "button “Save configuration Ctrl+S” (disabled)",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Add lighthouse”",
+   "button “edit”",
+   "button “remove”"
+  ],
+  "home/home": [
+   "link “All apps”",
+   "combobox “”",
+   "button “Refresh”",
+   "button “Check for updates”",
+   "button “New network”"
+  ],
+  "joined/joined": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Advanced”",
+   "status “no changes”",
+   "button “Save configuration Ctrl+S” (disabled)",
+   "button “Run now”",
+   "checkbox “Start at boot”",
+   "checkbox “Installed as systemd service”",
+   "checkbox “Running (systemd)”",
+   "button “Restart”",
+   "checkbox “this host is a lighthouse (publicly reachable)”",
+   "textbox “network interface”",
+   "textbox “port”",
+   "textbox “private subnet”",
+   "textbox “private ip address”",
+   "textbox “groups”"
+  ],
+  "new-network/new-network": [
+   "link “All apps”",
+   "combobox “”",
+   "button “Refresh”",
+   "button “Check for updates”",
+   "button “New network”",
+   "button “✕”",
+   "textbox “name”",
+   "textbox “subnet prefix”",
+   "textbox “port”",
+   "status “Network audit-net already uses UDP 4242 here. Pick another port.”",
+   "button “Cancel”",
+   "button “Create network”"
+  ],
+  "no-engine/home-noengine": [
+   "link “All apps”",
+   "combobox “”",
+   "button “Refresh”",
+   "button “Check for updates”",
+   "button “New network” (disabled)"
+  ],
+  "no-ui-ready/no-ui-ready": [
+   "link “All apps”",
+   "combobox “”",
+   "button “Refresh”",
+   "button “Check for updates”",
+   "button “New network”",
+   "dialog “Turn on alerts”",
+   "button “Not now”",
+   "button “Turn on”"
+  ],
+  "non-admin/non-admin": [
+   "link “All apps”",
+   "button “Refresh”",
+   "button “Check for updates”"
+  ],
+  "old-newbound/old-newbound": [
+   "link “All apps”",
+   "combobox “”",
+   "button “Refresh”",
+   "button “Check for updates”",
+   "button “New network”",
+   "dialog “Turn on alerts”",
+   "button “Not now”",
+   "button “Turn on”"
+  ],
+  "signed-out/signed-out": [
+   "link “All apps”",
+   "button “Refresh”",
+   "button “Check for updates”"
+  ],
+  "members/members": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “no changes”",
+   "button “Save configuration Ctrl+S” (disabled)",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Sync mesh”",
+   "button “Add a phone”",
+   "button “Add member” (disabled)",
+   "link “Peers app”",
+   "button “remove”",
+   "button “remove”"
+  ],
+  "narrow/phone-home": [
+   "link “All apps”",
+   "combobox “”",
+   "button “Refresh”",
+   "button “Check for updates”",
+   "button “New network”"
+  ],
+  "narrow/phone-members": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “no changes”",
+   "button “Save configuration Ctrl+S” (disabled)",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Sync mesh”",
+   "button “Add a phone”",
+   "button “Add member” (disabled)",
+   "link “Peers app”",
+   "button “remove”",
+   "button “remove”"
+  ],
+  "narrow/phone-service": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “no changes”",
+   "button “Save configuration Ctrl+S” (disabled)",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Run now”",
+   "checkbox “Start at boot”",
+   "checkbox “Installed as systemd service”",
+   "checkbox “Running (systemd)”",
+   "button “Restart”",
+   "checkbox “this host is a lighthouse (publicly reachable)”",
+   "textbox “network interface”",
+   "textbox “port”",
+   "textbox “private subnet”",
+   "textbox “private ip address”",
+   "textbox “groups”"
+  ],
+  "add-member/add-member": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “no changes”",
+   "button “Save configuration Ctrl+S” (disabled)",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Sync mesh”",
+   "button “Add a phone”",
+   "button “Add member”",
+   "button “remove”",
+   "button “remove”",
+   "button “✕”",
+   "combobox “”",
+   "textbox “private ip”",
+   "textbox “groups”",
+   "button “Cancel”",
+   "button “Sign & deliver”"
+  ],
+  "select-peer/on-peer": [
+   "link “All apps”",
+   "combobox “”",
+   "button “Refresh”",
+   "button “Check for updates”",
+   "button “New network” (disabled)"
+  ],
+  "select-peer/select-peer": [
+   "link “All apps”",
+   "combobox “”",
+   "button “Refresh”",
+   "button “Check for updates”",
+   "button “New network”"
+  ],
+  "phone-code/phone-code-blurred": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “no changes”",
+   "button “Save configuration Ctrl+S” (disabled)",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Sync mesh”",
+   "button “Add a phone”",
+   "button “Add member” (disabled)",
+   "link “Peers app”",
+   "button “remove”",
+   "button “remove”",
+   "button “✕”",
+   "img “Join code for this phone”",
+   "button “Show code”",
+   "button “Download .nbjoin”",
+   "button “Copy link”",
+   "button “Download for Mobile Nebula”",
+   "button “Done”"
+  ],
+  "phone-code/phone-code": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “no changes”",
+   "button “Save configuration Ctrl+S” (disabled)",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Sync mesh”",
+   "button “Add a phone”",
+   "button “Add member” (disabled)",
+   "link “Peers app”",
+   "button “remove”",
+   "button “remove”",
+   "button “✕”",
+   "img “Join code for this phone”",
+   "button “Download .nbjoin”",
+   "button “Copy link”",
+   "button “Download for Mobile Nebula”",
+   "button “Done”"
+  ],
+  "phone-code/phone-step1": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “no changes”",
+   "button “Save configuration Ctrl+S” (disabled)",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Sync mesh”",
+   "button “Add a phone”",
+   "button “Add member” (disabled)",
+   "link “Peers app”",
+   "button “remove”",
+   "button “remove”",
+   "button “✕”",
+   "textbox “phone name”",
+   "textbox “extra groups (optional)”",
+   "button “The phone made its own key? Paste its public key”",
+   "button “Invite over home Wi-Fi” (disabled)",
+   "button “Cancel”",
+   "button “Make join code”"
+  ],
+  "phone-own-key/phone-cert": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “no changes”",
+   "button “Save configuration Ctrl+S” (disabled)",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Sync mesh”",
+   "button “Add a phone”",
+   "button “Add member” (disabled)",
+   "link “Peers app”",
+   "button “remove”",
+   "button “remove”",
+   "button “✕”",
+   "img “Join code for this phone”",
+   "button “Download .nbjoin”",
+   "button “Copy link”",
+   "button “Copy certificate”",
+   "button “Copy CA”",
+   "button “Done”"
+  ],
+  "phone-refused/phone-save-first": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “unsaved changes”",
+   "button “Save configuration Ctrl+S”",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Sync mesh”",
+   "button “Add a phone”",
+   "button “Add member” (disabled)",
+   "link “Peers app”",
+   "button “remove”",
+   "button “remove”",
+   "button “✕”",
+   "textbox “phone name”",
+   "textbox “extra groups (optional)”",
+   "button “The phone made its own key? Paste its public key”",
+   "button “Invite over home Wi-Fi” (disabled)",
+   "button “Save configuration”",
+   "button “Cancel”",
+   "button “Make join code”"
+  ],
+  "advanced/advanced": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “unsaved changes”",
+   "button “Save configuration Ctrl+S”",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "checkbox “Override the other tabs with raw YAML”",
+   "textbox “”"
+  ],
+  "save/dirty": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “unsaved changes”",
+   "button “Save configuration Ctrl+S”",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Run now”",
+   "checkbox “Start at boot”",
+   "checkbox “Installed as systemd service”",
+   "checkbox “Running (systemd)”",
+   "button “Restart”",
+   "checkbox “this host is a lighthouse (publicly reachable)”",
+   "textbox “public address (for phones)”",
+   "textbox “network interface”",
+   "textbox “port”",
+   "textbox “private subnet”",
+   "textbox “private ip address”",
+   "textbox “groups”"
+  ],
+  "service/run-fails": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “✕”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “no changes”",
+   "button “Save configuration Ctrl+S” (disabled)",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Run now”",
+   "checkbox “Start at boot”",
+   "button “Copy”",
+   "checkbox “Installed as systemd service”",
+   "checkbox “Running (systemd)”",
+   "button “Restart”",
+   "checkbox “this host is a lighthouse (publicly reachable)”",
+   "textbox “network interface”",
+   "textbox “port”",
+   "textbox “private subnet”",
+   "textbox “private ip address”",
+   "textbox “groups”"
+  ],
+  "service/service": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “no changes”",
+   "button “Save configuration Ctrl+S” (disabled)",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Run now”",
+   "checkbox “Start at boot”",
+   "checkbox “Installed as systemd service”",
+   "checkbox “Running (systemd)”",
+   "button “Restart”",
+   "checkbox “this host is a lighthouse (publicly reachable)”",
+   "textbox “network interface”",
+   "textbox “port”",
+   "textbox “private subnet”",
+   "textbox “private ip address”",
+   "textbox “groups”"
+  ],
+  "systemd/systemd": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “✕”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “no changes”",
+   "button “Save configuration Ctrl+S” (disabled)",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Run now”",
+   "checkbox “Start at boot”",
+   "checkbox “Installed as systemd service”",
+   "checkbox “Running (systemd)”",
+   "button “Restart”",
+   "checkbox “this host is a lighthouse (publicly reachable)”",
+   "textbox “network interface”",
+   "textbox “port”",
+   "textbox “private subnet”",
+   "textbox “private ip address”",
+   "textbox “groups”"
+  ],
+  "ufw/ufw": [
+   "button “Back to all networks (Esc)”",
+   "combobox “”",
+   "button “Service”",
+   "button “Lighthouses”",
+   "button “Members”",
+   "button “Advanced”",
+   "status “no changes”",
+   "button “Save configuration Ctrl+S” (disabled)",
+   "alert “This host’s certificate expires on Jan 18, 2027 — in 20 days. After that members can’t connect. The app can’t renew cert”",
+   "button “Copy”",
+   "button “Run now”",
+   "checkbox “Start at boot”",
+   "checkbox “Installed as systemd service”",
+   "checkbox “Running (systemd)”",
+   "button “Restart”",
+   "checkbox “this host is a lighthouse (publicly reachable)”",
+   "textbox “network interface”",
+   "textbox “port”",
+   "textbox “private subnet”",
+   "textbox “private ip address”",
+   "textbox “groups”"
+  ]
+ },
+ "look": {
+  "install-url/install-url": {
+   "contrast": [
+    {
+     "text": "✕",
+     "where": "button.nb-status-x"
+    },
+    {
+     "text": "No networks yet.",
+     "where": "div.nb-empty"
+    }
+   ],
+   "layout": []
+  },
+  "releases/platform-warning": {
+   "contrast": [
+    {
+     "text": "No networks yet.",
+     "where": "div.nb-empty"
+    }
+   ],
+   "layout": []
+  },
+  "releases/releases": {
+   "contrast": [
+    {
+     "text": "No networks yet.",
+     "where": "div.nb-empty"
+    }
+   ],
+   "layout": []
+  },
+  "lighthouses/lighthouse-dialog": {
+   "contrast": [
+    {
+     "text": "00000000-0000-0000-0000-000000000000",
+     "where": "div.peerid"
+    },
+    {
+     "text": "✕",
+     "where": "button.nbdlg-x.closelhbutton"
+    },
+    {
+     "text": "Pick the peer that acts as the lighthouse.",
+     "where": "div.nbdlg-err"
+    }
+   ],
+   "layout": []
+  },
+  "lighthouses/lighthouses": {
+   "contrast": [
+    {
+     "text": "00000000-0000-0000-0000-000000000000",
+     "where": "div.peerid"
+    }
+   ],
+   "layout": []
+  },
+  "new-network/new-network": {
+   "contrast": [
+    {
+     "text": "✕",
+     "where": "button.nbdlg-x.closenwbutton"
+    }
+   ],
+   "layout": []
+  },
+  "no-engine/home-noengine": {
+   "contrast": [
+    {
+     "text": "No networks yet.",
+     "where": "div.nb-empty"
+    }
+   ],
+   "layout": []
+  },
+  "no-ui-ready/no-ui-ready": {
+   "contrast": [
+    {
+     "text": "Turn on",
+     "where": "button.nba-btn.nba-primary"
+    }
+   ],
+   "layout": []
+  },
+  "old-newbound/old-newbound": {
+   "contrast": [
+    {
+     "text": "Turn on",
+     "where": "button.nba-btn.nba-primary"
+    }
+   ],
+   "layout": []
+  },
+  "members/members": {
+   "contrast": [
+    {
+     "text": "00000000-0000-0000-0000-000000000000",
+     "where": "div.peerid"
+    },
+    {
+     "text": "key made by Newbound",
+     "where": "div.peerid"
+    }
+   ],
+   "layout": []
+  },
+  "narrow/phone-members": {
+   "contrast": [
+    {
+     "text": "00000000-0000-0000-0000-000000000000",
+     "where": "div.peerid"
+    },
+    {
+     "text": "key made by Newbound",
+     "where": "div.peerid"
+    }
+   ],
+   "layout": []
+  },
+  "add-member/add-member": {
+   "contrast": [
+    {
+     "text": "00000000-0000-0000-0000-000000000000",
+     "where": "div.peerid"
+    },
+    {
+     "text": "key made by Newbound",
+     "where": "div.peerid"
+    },
+    {
+     "text": "✕",
+     "where": "button.nbdlg-x.closememberbutton"
+    }
+   ],
+   "layout": []
+  },
+  "select-peer/on-peer": {
+   "contrast": [
+    {
+     "text": "No networks yet.",
+     "where": "div.nb-empty"
+    }
+   ],
+   "layout": []
+  },
+  "phone-code/phone-code-blurred": {
+   "contrast": [
+    {
+     "text": "00000000-0000-0000-0000-000000000000",
+     "where": "div.peerid"
+    },
+    {
+     "text": "key made by Newbound",
+     "where": "div.peerid"
+    },
+    {
+     "text": "✕",
+     "where": "button.nbdlg-x"
+    }
+   ],
+   "layout": []
+  },
+  "phone-code/phone-code": {
+   "contrast": [
+    {
+     "text": "00000000-0000-0000-0000-000000000000",
+     "where": "div.peerid"
+    },
+    {
+     "text": "key made by Newbound",
+     "where": "div.peerid"
+    },
+    {
+     "text": "✕",
+     "where": "button.nbdlg-x"
+    }
+   ],
+   "layout": []
+  },
+  "phone-code/phone-step1": {
+   "contrast": [
+    {
+     "text": "00000000-0000-0000-0000-000000000000",
+     "where": "div.peerid"
+    },
+    {
+     "text": "key made by Newbound",
+     "where": "div.peerid"
+    },
+    {
+     "text": "✕",
+     "where": "button.nbdlg-x"
+    }
+   ],
+   "layout": []
+  },
+  "phone-own-key/phone-cert": {
+   "contrast": [
+    {
+     "text": "00000000-0000-0000-0000-000000000000",
+     "where": "div.peerid"
+    },
+    {
+     "text": "key made by Newbound",
+     "where": "div.peerid"
+    },
+    {
+     "text": "✕",
+     "where": "button.nbdlg-x"
+    }
+   ],
+   "layout": []
+  },
+  "phone-refused/phone-save-first": {
+   "contrast": [
+    {
+     "text": "00000000-0000-0000-0000-000000000000",
+     "where": "div.peerid"
+    },
+    {
+     "text": "key made by Newbound",
+     "where": "div.peerid"
+    },
+    {
+     "text": "✕",
+     "where": "button.nbdlg-x"
+    },
+    {
+     "text": "Save your changes first — the phone gets the saved lighthous",
+     "where": "div.nbdlg-err"
+    }
+   ],
+   "layout": []
+  },
+  "service/run-fails": {
+   "contrast": [
+    {
+     "text": "audit-net didn’t start: the engine has no permission to crea",
+     "where": "span.nb-status-msg"
+    },
+    {
+     "text": "✕",
+     "where": "button.nb-status-x"
+    }
+   ],
+   "layout": []
+  },
+  "systemd/systemd": {
+   "contrast": [
+    {
+     "text": "✕",
+     "where": "button.nb-status-x"
+    }
+   ],
+   "layout": []
+  }
+ },
+ "app_source": "newbound_nebula-kitmove-move origin/main (393ccfe667)"
+}

@@ -1,18 +1,10 @@
-<div class="nbdlg">
-  <div class="nbdlg-head">
-    <span class="nbdlg-title">Add member</span>
-    <button class="nbdlg-x closememberbutton" title="Close">&#10005;</button>
-  </div>
-  <div class="nbdlg-body">
-    <div class="memberpeerselector"></div>
-    <label><span class="lbl">private ip</span><input type="text" id="memberipaddress" placeholder="Its address on this overlay"></label>
-    <label><span class="lbl">groups</span><input type="text" id="membergroups" placeholder="Comma separated, no spaces (optional)"></label>
-    <div class="nb-hint">A certificate is signed on this instance and delivered to the
-      selected peer over the encrypted peer channel; the peer joins immediately.</div>
-    <div class="nbdlg-err" hidden></div>
-  </div>
-  <div class="nbdlg-foot">
-    <button class="btn cancelmemberbutton">Cancel</button>
-    <button class="btn btn-primary createnewmemberbutton">Sign &amp; deliver</button>
-  </div>
+<div class='memberpeerselector'></div>
+<div class='nb-field'><label class='nb-label' for='memberipaddress'>Private IP</label><input type='text' class='nb-input' id='memberipaddress' autocomplete='off' aria-describedby='memberip-h'><p class='nb-help' id='memberip-h'>Its address on this overlay</p></div>
+<div class='nb-field'><label class='nb-label' for='membergroups'>Groups</label><input type='text' class='nb-input' id='membergroups' autocomplete='off' aria-describedby='membergroups-h'><p class='nb-help' id='membergroups-h'>Comma separated, no spaces (optional)</p></div>
+<p class='neb-hint'>A certificate is signed on this instance and delivered to the
+  selected peer over the encrypted peer channel; the peer joins immediately.</p>
+<p class='neb-err nbdlg-err' role='alert' hidden></p>
+<div class='nb-foot'>
+  <button type='button' class='nb-btn secondary cancelmemberbutton'>Cancel</button>
+  <button type='button' class='nb-btn main createnewmemberbutton'>Sign &amp; deliver</button>
 </div>

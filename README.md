@@ -67,8 +67,8 @@ and (on the legacy path) shell out to `sudo systemctl`.
 
 ## Alerts
 
-On a Newbound with Alerts (mraiser/newbound#76), Settings → Alerts has
-**A network stopped by itself** (off until you turn it on): when a network's
+On a Newbound with Alerts (mraiser/newbound#76), **Alert settings**, under
+the bell, has **A network stopped by itself** (off until you turn it on): when a network's
 nebula engine exits on its own after running a while, so this computer is
 off that network. Not when you press Stop, and not when it fails to start
 (the page says so already). The kind is declared in

@@ -36,6 +36,9 @@ $(ME).find('.createnewmemberbutton').click(function(){
   if (ME.DATA.save) ME.DATA.save(v);
 });
 
-$(ME).find('.closememberbutton, .cancelmemberbutton').click(function(){
+$(ME).find('.cancelmemberbutton').click(function(){
   if (ME.DATA.close) ME.DATA.close();
 });
+
+// Enter in a field does what the main button does
+$(ME).find('input').on('keydown', function(e){ if (e.key == 'Enter') $(ME).find('.createnewmemberbutton').click(); });

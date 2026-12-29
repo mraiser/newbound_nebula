@@ -1,170 +1,139 @@
-<div class='data-control' data-control='app:tokens:{}' hidden></div>
+<div class='data-control' data-control='app:ui:{}'></div>
+<div class='neb' hidden>
+  <div class='data-control neb-hdr' data-control='app:header:{"title":"Nebula","help":"#help","action":{"label":"New network","icon":"../app/asset/app/icons/ui/dark/add.svg"}}'></div>
+  <div class='neb-tabs' role='tablist' aria-label='Network' hidden>
+    <button type='button' role='tab' class='neb-tab' data-tab='svc' aria-selected='true'>Service</button>
+    <button type='button' role='tab' class='neb-tab' data-tab='lh' aria-selected='false' tabindex='-1'>Lighthouses</button>
+    <button type='button' role='tab' class='neb-tab tab-members' data-tab='mem' aria-selected='false' tabindex='-1'>Members</button>
+    <button type='button' role='tab' class='neb-tab' data-tab='adv' aria-selected='false' tabindex='-1'>Advanced</button>
+    <span class='neb-dirty' role='status'>no changes</span>
+  </div>
+  <div class='nb-frame'><main data-region='center' class='neb-body'>
+    <div class='neb-certwarn'></div>
+    <div class='neb-scroll'>
 
-<div class="nb-app">
-  <header class="nb-head">
-    <button class="nb-back" title="Back (Esc)" aria-label="Back to all networks (Esc)" hidden>&#8592;</button>
-    <div class="nb-brand">
-      <div class='data-control' data-control='app:home:{}' style='display:contents'></div>
-      <span class="nb-title">Nebula</span>
+    <div class='neb-col homepage'>
+      <div class='neb-peerbox'><span class='whichpeer'></span></div>
+
+      <section class='neb-sec enginebox' aria-labelledby='neb-h-engine'>
+        <h2 class='nb-mlabel' id='neb-h-engine'>engine</h2>
+        <div class='neb-row engine-row'>
+          <span class='nebulaversion'>checking&hellip;</span>
+          <button type='button' class='nb-btn quiet refreshversion'>Refresh</button>
+          <button type='button' class='nb-btn secondary checkupdatebutton'>Check for updates</button>
+        </div>
+        <div class='neb-row engine-install' hidden>
+          <span class='updatemsg neb-hint'></span>
+          <div class='nb-field releasefield' hidden><label class='nb-label' for='neb-sel-version'>Version</label><select class='nb-input sel-version' id='neb-sel-version'></select></div>
+          <div class='nb-field releasefield' hidden><label class='nb-label' for='neb-sel-platform'>Platform</label><select class='nb-input sel-platform' id='neb-sel-platform'></select></div>
+          <button type='button' class='nb-btn secondary installupdatebutton' hidden>Install</button>
+        </div>
+        <p class='neb-warn platformwarn' role='status' hidden></p>
+        <div class='neb-row engine-byurl' hidden>
+          <input type='text' class='nb-input f-releaseurl' aria-label='Release tarball URL' placeholder='&hellip;or paste a release tarball URL (nebula-&lt;os&gt;-&lt;arch&gt;.tar.gz)'>
+          <button type='button' class='nb-btn secondary installurlbutton'>Install from URL</button>
+        </div>
+        <div class='engine-remote' hidden>
+          <p class='neb-hint'>
+            This peer doesn't have the Nebula app yet. Install it from here &mdash;
+            the library streams to the peer over the encrypted peer network and
+            builds itself there.
+          </p>
+          <div class='neb-row'>
+            <button type='button' class='nb-btn secondary installappbutton'>Install on this peer</button>
+            <button type='button' class='nb-btn secondary rebootpeerbutton' hidden>Reboot device</button>
+          </div>
+        </div>
+      </section>
+
+      <section class='neb-sec installednetworks' aria-labelledby='neb-h-networks' hidden>
+        <h2 class='nb-mlabel' id='neb-h-networks'>networks</h2>
+        <p class='neb-hint noengine-hint' hidden>Creating a network signs certificates with the bundled
+          nebula-cert tool &mdash; install the engine above first.</p>
+        <ul class='foundnetworks' aria-labelledby='neb-h-networks'></ul>
+      </section>
     </div>
-    <span class="nb-crumb" hidden></span>
-    <span class="nb-spacer"></span>
-    <span class="nb-peerbox"><span class="whichpeer"></span></span>
-  </header>
 
-  <div class="nb-status" hidden>
-    <span class="nb-status-msg"></span>
-    <button class="nb-status-x" title="Dismiss">&#10005;</button>
-  </div>
-
-  <main class="nb-main homepage">
-    <section class="nb-panel enginebox">
-      <div class="lbl">engine</div>
-      <div class="nb-row engine-row">
-        <span class="nebulaversion">checking&hellip;</span>
-        <button class="btn refreshversion">Refresh</button>
-        <button class="btn checkupdatebutton">Check for updates</button>
-      </div>
-      <div class="nb-row engine-install" hidden>
-        <span class="updatemsg nb-hint"></span>
-        <label class="nb-field releasefield" hidden><span class="lbl">version</span><select class="nb-select sel-version"></select></label>
-        <label class="nb-field releasefield" hidden><span class="lbl">platform</span><select class="nb-select sel-platform"></select></label>
-        <button class="btn btn-primary installupdatebutton" hidden>Install</button>
-      </div>
-      <div class="nb-warn platformwarn" hidden></div>
-      <div class="nb-row engine-byurl" hidden>
-        <input type="text" class="f-releaseurl" placeholder="&hellip;or paste a release tarball URL (nebula-&lt;os&gt;-&lt;arch&gt;.tar.gz)">
-        <button class="btn installurlbutton">Install from URL</button>
-      </div>
-      <div class="engine-remote" hidden>
-        <div class="nb-hint">
-          This peer doesn't have the Nebula app yet. Install it from here &mdash;
-          the library streams to the peer over the encrypted peer network and
-          builds itself there.
+    <div class='neb-col networkpage' hidden>
+      <section class='neb-pane pane-svc' role='tabpanel' aria-label='Service'>
+        <dl class='neb-facts'>
+          <div><dt>Owner</dt><dd><span class='networkowner'></span>
+            <span class='joined-note' hidden>&mdash; you joined this network; members are managed on the owner's instance</span></dd></div>
+          <div class='expiryline' hidden><dt>Expires</dt><dd class='certexpiry'></dd></div>
+          <div class='fwline' hidden><dt>Inbound</dt><dd class='fwmode'></dd></div>
+        </dl>
+        <p class='neb-hint loopback-hint' hidden></p>
+        <details class='fwhint' hidden>
+          <summary>Firewall: ufw is on &mdash; the rules phones and members need</summary>
+          <p class='neb-hint fwhint-how'></p>
+          <div class='neb-cmd'><code class='fw-cmd1'></code><button type='button' class='nb-btn secondary copyfw1'>Copy</button></div>
+          <div class='neb-cmd fw-web'><code class='fw-cmd2'></code><button type='button' class='nb-btn secondary copyfw2'>Copy</button></div>
+        </details>
+        <div class='neb-row neb-runrow'>
+          <span class='tunnelstate'><span class='nb-dot off'></span><span class='tunnelstate-msg'>checking&hellip;</span></span>
+          <button type='button' class='nb-btn secondary svc-runnow'>Run now</button>
+          <button type='button' class='nb-btn secondary svc-stopnow' hidden>Stop</button>
+          <span class='neb-swslot sw-boot'></span>
         </div>
-        <div class="nb-row">
-          <button class="btn btn-primary installappbutton">Install on this peer</button>
-          <button class="btn rebootpeerbutton" hidden>Reboot device</button>
+        <p class='neb-hint runhint'></p>
+        <div class='neb-fix runfix' role='alert' hidden>
+          <p class='runfix-how'></p>
+          <div class='neb-cmd' hidden><code class='runfix-cmd'></code><button type='button' class='nb-btn secondary copyfix'>Copy</button></div>
+          <p class='neb-hint runfix-note'></p>
+          <details class='runfix-details' hidden><summary>Details</summary><pre class='runfix-log'></pre></details>
         </div>
-      </div>
-    </section>
-
-    <section class="nb-panel installednetworks" hidden>
-      <div class="nb-row nb-row-between">
-        <div class="lbl">networks</div>
-        <button class="btn btn-primary addnetworkbutton">New network</button>
-      </div>
-      <div class="nb-hint noengine-hint" hidden>Creating a network signs certificates with the bundled
-        nebula-cert tool &mdash; install the engine above first.</div>
-      <div class="foundnetworks"></div>
-    </section>
-  </main>
-
-  <main class="nb-main networkpage" hidden>
-    <nav class="nb-tabs">
-      <button class="nb-tab selected" data-tab="svc">Service</button>
-      <button class="nb-tab" data-tab="lh">Lighthouses</button>
-      <button class="nb-tab tab-members" data-tab="mem">Members</button>
-      <button class="nb-tab" data-tab="adv">Advanced</button>
-      <span class="nb-spacer"></span>
-      <div class="nb-tabactions">
-        <span class="nb-dirty" role="status">no changes</span>
-        <button class="btn btn-primary saveconfigbutton" disabled title="Save configuration">Save configuration <kbd class="savekbd"></kbd></button>
-      </div>
-    </nav>
-
-    <div class="nb-banner certwarn" role="alert" hidden></div>
-
-    <section class="nb-tabpane pane-svc">
-      <div class="nb-facts">
-        <div><span class="lbl">owner</span> <span class="networkowner"></span>
-          <span class="joined-note" hidden>&mdash; you joined this network; members are managed on the owner's instance</span></div>
-        <div class="expiryline" hidden><span class="lbl">expires</span> <span class="certexpiry"></span></div>
-        <div class="fwline" hidden><span class="lbl">inbound</span> <span class="fwmode"></span></div>
-      </div>
-      <div class="nb-hint loopback-hint" hidden></div>
-      <details class="fwhint" hidden>
-        <summary>Firewall: ufw is on &mdash; the rules phones and members need</summary>
-        <div class="nb-hint fwhint-how"></div>
-        <div class="nb-cmd"><code class="fw-cmd1"></code><button class="btn copyfw1">Copy</button></div>
-        <div class="nb-cmd fw-web"><code class="fw-cmd2"></code><button class="btn copyfw2">Copy</button></div>
-      </details>
-      <div class="nb-row nb-runrow">
-        <span class="tunnelstate"><span class="dot"></span><span class="tunnelstate-msg">checking&hellip;</span></span>
-        <button class="btn btn-primary svc-runnow">Run now</button>
-        <button class="btn svc-stopnow" hidden>Stop</button>
-        <label class="nb-switch"><input type="checkbox" class="svc-boot"><span class="nb-slider"></span> Start at boot</label>
-      </div>
-      <div class="nb-hint runhint"></div>
-      <div class="nb-callout runfix" hidden>
-        <div class="runfix-how"></div>
-        <div class="nb-cmd" hidden><code class="runfix-cmd"></code><button class="btn copyfix">Copy</button></div>
-        <div class="nb-hint runfix-note"></div>
-        <details class="runfix-details" hidden><summary>Details</summary><pre class="runfix-log"></pre></details>
-      </div>
-      <div class="nb-row nb-switchrow systemd-only">
-        <label class="nb-switch"><input type="checkbox" class="svc-installed"><span class="nb-slider"></span> Installed as systemd service</label>
-        <label class="nb-switch"><input type="checkbox" class="svc-running"><span class="nb-slider"></span> Running (systemd)</label>
-        <button class="btn svc-restart">Restart</button>
-      </div>
-      <div class="nb-form">
-        <label class="nb-switch"><input type="checkbox" class="f-amlighthouse"><span class="nb-slider"></span> this host is a lighthouse (publicly reachable)</label>
-        <label class="publicaddr" hidden><span class="lbl">public address (for phones)</span><input type="text" class="f-publicaddr" placeholder="What phones dial from the internet, e.g. 203.0.113.10:4243"></label>
-        <label><span class="lbl">network interface</span><input type="text" class="f-host" placeholder="IP address to listen on"></label>
-        <label><span class="lbl">port</span><input type="number" class="f-port" placeholder="Port to listen on"></label>
-        <label><span class="lbl">private subnet</span><input type="text" class="f-subnet" placeholder="Example: 192.168.100.X/24"></label>
-        <label><span class="lbl">private ip address</span><input type="text" class="f-ipaddr" placeholder="This host's address on the overlay"></label>
-        <label><span class="lbl">groups</span><input type="text" class="f-groups" placeholder="Comma separated, no spaces"></label>
-      </div>
-    </section>
-
-    <section class="nb-tabpane pane-lh" hidden>
-      <div class="nb-row nb-row-between">
-        <div class="lbl">lighthouses</div>
-        <button class="btn btn-primary addlighthousebutton">Add lighthouse</button>
-      </div>
-      <div class="nb-hint"><b>Newbound peers</b> don't need one: they swap addresses over the encrypted
-        Newbound peer network and connect directly (add one only if a very strict NAT still blocks them).
-        <b>Phones need one:</b> they aren't on the peer network, so a network with phones needs at least one
-        lighthouse with a public address and port the phone can reach from the internet.
-        Changes apply when you save the configuration.</div>
-      <div class="lighthouselist"></div>
-    </section>
-
-    <section class="nb-tabpane pane-mem" hidden>
-      <div class="nb-row nb-row-between">
-        <div class="lbl">members</div>
-        <div class="nb-row">
-          <button class="btn syncmeshbutton">Sync mesh</button>
-          <button class="btn addphonebutton">Add a phone</button>
-          <button class="btn btn-primary addmemberbutton">Add member</button>
+        <div class='neb-row neb-switchrow systemd-only'>
+          <span class='neb-swslot sw-installed'></span>
+          <span class='neb-swslot sw-running'></span>
+          <button type='button' class='nb-btn secondary svc-restart'>Restart</button>
         </div>
-      </div>
-      <div class="nb-hint">Members find each other without a public lighthouse: <b>Sync mesh</b> gathers every
-        member's addresses over the encrypted peer network and pushes the map to all of them (it also runs
-        when you add a member).</div>
-      <div class="nb-hint nopeers-hint" hidden>
-        No connected peers. Adding a member signs a certificate here and delivers
-        it to a connected peer &mdash; connect one in the
-        <a href="../peer/index.html">Peers app</a> first.
-      </div>
-      <div class="memberlist"></div>
-      <div class="blockedbox" hidden>
-        <div class="lbl">removed &mdash; certificates blocked</div>
-        <div class="nb-hint">These members were removed. Their certificates are on this network&rsquo;s blocklist, which
-          this host and every Newbound member refuse (Sync mesh resends it to members that were offline).
-          Phones don&rsquo;t receive the list, but they reach the network through its lighthouses, which refuse a removed phone.</div>
-        <div class="blockedlist"></div>
-      </div>
-    </section>
+        <div class='neb-form'>
+          <span class='neb-swslot sw-amlighthouse'></span>
+          <div class='nb-field publicaddr' hidden><label class='nb-label' for='neb-f-publicaddr'>Public address (for phones)</label><input type='text' class='nb-input f-publicaddr' id='neb-f-publicaddr' aria-describedby='neb-h-publicaddr'><p class='nb-help' id='neb-h-publicaddr'>What phones dial from the internet, e.g. 203.0.113.10:4243</p></div>
+          <div class='nb-field'><label class='nb-label' for='neb-f-host'>Network interface</label><input type='text' class='nb-input f-host' id='neb-f-host' aria-describedby='neb-h-host'><p class='nb-help' id='neb-h-host'>IP address to listen on</p></div>
+          <div class='nb-field'><label class='nb-label' for='neb-f-port'>Port</label><input type='number' class='nb-input f-port' id='neb-f-port' aria-describedby='neb-h-port'><p class='nb-help' id='neb-h-port'>Port to listen on</p></div>
+          <div class='nb-field'><label class='nb-label' for='neb-f-subnet'>Private subnet</label><input type='text' class='nb-input f-subnet' id='neb-f-subnet' aria-describedby='neb-h-subnet'><p class='nb-help' id='neb-h-subnet'>Example: 192.168.100.X/24</p></div>
+          <div class='nb-field'><label class='nb-label' for='neb-f-ipaddr'>Private IP address</label><input type='text' class='nb-input f-ipaddr' id='neb-f-ipaddr' aria-describedby='neb-h-ipaddr'><p class='nb-help' id='neb-h-ipaddr'>This host's address on the overlay</p></div>
+          <div class='nb-field'><label class='nb-label' for='neb-f-groups'>Groups</label><input type='text' class='nb-input f-groups' id='neb-f-groups' aria-describedby='neb-h-groups'><p class='nb-help' id='neb-h-groups'>Comma separated, no spaces</p></div>
+        </div>
+      </section>
 
-    <section class="nb-tabpane pane-adv" hidden>
-      <label class="nb-switch"><input type="checkbox" class="f-useyaml"><span class="nb-slider"></span> Override the other tabs with raw YAML</label>
-      <textarea class="f-yaml mono" rows="14" spellcheck="false"></textarea>
-    </section>
-  </main>
+      <section class='neb-pane pane-lh' role='tabpanel' aria-label='Lighthouses' hidden>
+        <div class='neb-sechead'>
+          <h2 class='nb-mlabel'>lighthouses</h2><span class='neb-i lh-info'></span>
+          <span class='neb-grow'></span>
+          <button type='button' class='nb-btn secondary addlighthousebutton'>Add lighthouse</button>
+        </div>
+        <p class='neb-hint'>Changes apply when you save the configuration.</p>
+        <div class='lighthouselist'></div>
+      </section>
 
-  <div class="nb-modal" hidden>
-    <div class="nb-modal-card popmeup"></div>
-  </div>
+      <section class='neb-pane pane-mem' role='tabpanel' aria-label='Members' hidden>
+        <div class='neb-sechead'>
+          <h2 class='nb-mlabel'>members</h2><span class='neb-i mem-info'></span>
+          <span class='neb-grow'></span>
+          <button type='button' class='nb-btn secondary syncmeshbutton'>Sync mesh</button>
+          <button type='button' class='nb-btn secondary addphonebutton'>Add a phone</button>
+          <button type='button' class='nb-btn secondary addmemberbutton'>Add member</button>
+        </div>
+        <p class='neb-hint nopeers-hint' hidden>
+          No connected peers. Adding a member signs a certificate here and delivers
+          it to a connected peer &mdash; connect one in the
+          <a href="../peer/index.html">Peers app</a> first.
+        </p>
+        <div class='memberlist'></div>
+        <div class='blockedbox' hidden>
+          <div class='neb-sechead'><h2 class='nb-mlabel'>removed &mdash; certificates blocked</h2><span class='neb-i bl-info'></span></div>
+          <div class='blockedlist'></div>
+        </div>
+      </section>
+
+      <section class='neb-pane pane-adv' role='tabpanel' aria-label='Advanced' hidden>
+        <span class='neb-swslot sw-useyaml'></span>
+        <textarea class='nb-input f-yaml' rows='14' spellcheck='false' aria-label='Raw YAML'></textarea>
+      </section>
+    </div>
+
+    </div>
+  </main></div>
 </div>

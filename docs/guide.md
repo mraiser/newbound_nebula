@@ -22,7 +22,7 @@ Other apps use the network too. Peers and Calls work across the internet when bo
 
 ### Install the engine
 
-1. Open **Nebula**. The **engine** panel at the top shows the installed version, or says it's not installed.
+1. Open **Nebula**. The **engine** row at the top shows the installed version, or says it's not installed.
 2. Press **Check for updates**. The app lists the Nebula releases.
 3. Choose a **version**. **platform** is already set to this computer's build. If you choose another one, the app warns you that it won't run here.
 4. Press **Install**. The device downloads the release and unpacks it.
@@ -33,7 +33,7 @@ On Linux, installing a new engine removes its network permission. The app tells 
 
 ### Create a network
 
-1. Press **New network**. It's disabled until the engine is installed.
+1. Press **New network** in the header. It shows once the engine is installed.
 2. The dialog proposes a name, a subnet and a port that no other network on this device uses. Change them if you like. The name can only have letters, digits, `-` and `_`.
 3. If another network or another program already uses that port, a warning appears. Choose another port.
 4. Press **Create network**.
@@ -99,7 +99,7 @@ If this device itself is the lighthouse, turn on **this host is a lighthouse (pu
 
 ### Remove a member
 
-On the **Members** tab, press **remove** on the member's row and confirm.
+On the **Members** tab, open the member's ⋯ menu, choose **Remove…** and confirm.
 
 Its certificate goes on the network's blocklist. This device, and every Newbound member the page can reach, refuses that certificate after that. Members that were offline get the list at the next **Sync mesh**. Removed members are listed below the members table. To bring one back, add it again.
 
@@ -107,11 +107,11 @@ Its certificate goes on the network's blocklist. This device, and every Newbound
 
 The **Service** tab has the network's **network interface**, **port**, **private subnet**, **private ip address** and **groups**. The **Advanced** tab has **Override the other tabs with raw YAML**, for writing Nebula's configuration file by hand.
 
-**Save configuration** is enabled when something changed. Press it, or Ctrl+S (⌘S on a Mac). Saving doesn't restart the tunnel: press **Stop** and **Run now** to apply the changes. Esc or ← returns to the list, and asks first if you have unsaved changes.
+**Save configuration** is in the header while a network is open; the tab row says **unsaved changes** when something changed. Press it, or Ctrl+S (⌘S on a Mac). Saving doesn't restart the tunnel: press **Stop** and **Run now** to apply the changes. Esc or **Nebula** in the header returns to the list, and asks first if you have unsaved changes.
 
 ### Manage another device from here
 
-The menu at the top right (**Select Peer**) lists your connected peers. Choose one, and the whole app works on that device instead of this one. Choose **(local)** to return to this device.
+The menu at the top of the home (**Select Peer**) lists your connected peers. Choose one, and the whole app works on that device instead of this one. Choose **(local)** to return to this device.
 
 If that peer doesn't have the Nebula app, the page offers **Install on this peer**. The peer downloads the app from this device and turns it on. Then press **Reboot device** to restart it once.
 
@@ -119,16 +119,16 @@ If that peer doesn't have the Nebula app, the page offers **Install on this peer
 
 The engine
 
-- `NEB-01` The **engine** panel shows the installed Nebula version and release file, or that none is installed. **Refresh** reads it again.
+- `NEB-01` The **engine** row shows the installed Nebula version and release file, or that none is installed. **Refresh** reads it again.
 - `NEB-02` **Check for updates** lists the Nebula releases, without pre-releases. The device asks GitHub first, and your browser asks if the device can't.
 - `NEB-03` **platform** starts on this computer's build. Another choice shows a warning, and **Install** asks you to confirm.
 - `NEB-04` **Install** downloads the chosen release on the device and unpacks it.
 - `NEB-05` **Install from URL** installs a release from an address you paste.
-- `NEB-06` **New network** is disabled until an engine is installed.
+- `NEB-06` **New network** waits until an engine is installed: the header doesn't offer it, and the list says why.
 
 Networks
 
-- `NEB-07` The list shows each network with a dot that's lit while it runs, an **owner** or **joined** badge, and a **service** badge when a systemd service is installed.
+- `NEB-07` The list shows each network with a dot that's lit while it runs, an **owner** or **joined** tag, and a **service** tag when a systemd service is installed.
 - `NEB-08` **New network** proposes a name, a subnet and the lowest port from 4242 that no other network on the device uses.
 - `NEB-09` The dialog warns when another network uses the port, or when another program on the computer holds it.
 - `NEB-10` **Create network** makes a CA valid for 10 years and this device's certificate, and accepts traffic only from members of the network.
@@ -142,11 +142,11 @@ Running
 - `NEB-15` After a new engine is installed on Linux, the page says it needs its permission again.
 - `NEB-16` **Start at boot** starts the network a few seconds after Newbound starts.
 - `NEB-17` On a computer with systemd, **Installed as systemd service**, **Running (systemd)** and **Restart** control a system service for the network.
-- `NEB-18` Settings → Alerts → **A network stopped by itself** (off by default) alerts you when a running network's engine stops without **Stop**.
+- `NEB-18` **A network stopped by itself** in **Alert settings**, under the bell (off by default), alerts you when a running network's engine stops without **Stop**.
 
 Settings
 
-- `NEB-19` **Save configuration** is enabled only when something changed. Ctrl+S or ⌘S saves, and Esc asks before it discards unsaved changes.
+- `NEB-19` **Save configuration** saves only when something changed (the tab row says **unsaved changes**). Ctrl+S or ⌘S saves, and Esc asks before it discards unsaved changes.
 - `NEB-20` The **Lighthouses** tab adds, edits and removes lighthouses. The change applies when you save.
 - `NEB-21` **this host is a lighthouse (publicly reachable)** shows the **public address (for phones)** field.
 - `NEB-22` **Override the other tabs with raw YAML** saves the YAML you write as the network's configuration file. It stays on, and your YAML stays, after a reload or a **Sync mesh**.
@@ -160,7 +160,7 @@ Members
 - `NEB-27` On a network with the members-only inbound rule, every Newbound member also gets the group `member`.
 - `NEB-28` **Sync mesh** sends every member the addresses of all the others, the blocklist and the inbound rule. While it waits for a member that doesn't answer, it names that member, and it always ends with a message.
 - `NEB-29` The members table shows each member's name, kind, address, groups, date added and expiry date. An expiry within 30 days is highlighted.
-- `NEB-30` **remove** asks you to confirm, then blocks the certificate here and on every Newbound member, and lists it under removed members.
+- `NEB-30` **Remove…** asks you to confirm, then blocks the certificate here and on every Newbound member, and lists it under removed members.
 
 Phones
 
@@ -173,7 +173,7 @@ Phones
 
 Other devices
 
-- `NEB-37` **Select Peer** at the top right makes the whole app work on a connected peer.
+- `NEB-37` **Select Peer** at the top of the home makes the whole app work on a connected peer.
 - `NEB-38` A peer without the Nebula app gets **Install on this peer**, and then **Reboot device**.
 - `NEB-39` A network this device joined has no **Members** tab, and says that members are managed by the owner.
 - `NEB-40` **Add member** refuses a peer that already has a different network with the same name, and changes nothing on it.
@@ -194,7 +194,7 @@ Other devices
 - A removed member's certificate stays valid. The blocklist stops it, but a phone that already knows another phone's direct address may still reach it. Making a new network is the complete fix.
 - Phones don't receive the blocklist.
 - Changing **private ip address**, **private subnet** or **groups** on the **Service** tab doesn't change this device's certificate, which holds the real address and groups.
-- With raw YAML on, your YAML is the configuration as it is: **Sync mesh** and **remove** keep their changes, but write them into the configuration only after you turn raw YAML off again.
+- With raw YAML on, your YAML is the configuration as it is: **Sync mesh** and **Remove…** keep their changes, but write them into the configuration only after you turn raw YAML off again.
 - The inbound rule allows only ping (ICMP) and TCP. Other traffic, such as UDP, is blocked unless you write your own YAML.
 - macOS has no background service: the tunnel runs in Terminal, or with Newbound running as root.
 - **Invite over home Wi-Fi** waits for a decision about the platform. The design is in [INVITES.md](INVITES.md).
