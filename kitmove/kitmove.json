@@ -1,0 +1,16 @@
+{
+ "about": "This repo's app for Newbound's kit-move suite (mraiser/newbound tools/kitmove). Run from a Newbound checkout with KITMOVE_APP_DIRS=<this folder>; see README.md here.",
+ "apps": {
+  "nebula": {
+   "root": "nebula.nebula",
+   "follow": ["nebula.network", "nebula.member", "nebula.lighthouse"],
+   "guide": "docs/guide.md",
+   "how": "docs/how-it-works.md",
+   "libs": ["nebula"],
+   "crates": {"nebula": "nebula"},
+   "safe_args": {
+    "nebula.nebula.info": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,1159 @@
+{
+ "app": "nebula",
+ "root": "nebula.nebula",
+ "follow": [
+  "nebula.network",
+  "nebula.member",
+  "nebula.lighthouse"
+ ],
+ "sources": {
+  "guide": "docs/guide.md",
+  "how": "docs/how-it-works.md",
+  "parity": null
+ },
+ "features": [
+  {
+   "id": "NEB-01",
+   "text": "The **engine** panel shows the installed Nebula version and release file, or that none is installed. **Refresh** reads it again.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula command nebula.info()",
+    "nebula.nebula element button.btn “Refresh”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-02",
+   "text": "**Check for updates** lists the Nebula releases, without pre-releases. The device asks GitHub first, and your browser asks if the device can't.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula command nebula.releases()",
+    "nebula.nebula dynamic_call json(); })\n      .then(function(raw){\n        clearTimeout(timer);\n        busy('.checkupdatebutton', ...)",
+    "nebula.nebula element button.btn “Check for updates”",
+    "nebula.nebula element select.nb-select",
+    "nebula.nebula timer setTimeout 10000 in checkPlatform"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-03",
+   "text": "**platform** starts on this computer's build. Another choice shows a warning, and **Install** asks you to confirm.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Unit `platform_tests`"
+   },
+   "code": [
+    "nebula.nebula element select.nb-select",
+    "nebula.nebula message Install the ",
+    "nebula.nebula message That URL is the "
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-04",
+   "text": "**Install** downloads the chosen release on the device and unpacks it.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Unit `engine_file_names`"
+   },
+   "code": [
+    "nebula.nebula command nebula.install_release(dynamic)",
+    "nebula.nebula element button.btn “Install”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-05",
+   "text": "**Install from URL** installs a release from an address you paste.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula command nebula.install_release(dynamic)",
+    "nebula.nebula element button.btn “Install from URL”",
+    "nebula.nebula element input.f-releaseurl",
+    "nebula.nebula message That URL is the "
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-06",
+   "text": "**New network** is disabled until an engine is installed.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula element button.btn “New network”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-07",
+   "text": "The list shows each network with a dot that's lit while it runs, an **owner** or **joined** badge, and a **service** badge when a systemd service is installed.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula command nebula.info()"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-08",
+   "text": "**New network** proposes a name, a subnet and the lowest port from 4242 that no other network on the device uses.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula dynamic_control installControl(card[0], 'nebula', ctl)",
+    "nebula.nebula element button.btn “New network”",
+    "nebula.network element button.btn “Cancel”",
+    "nebula.network element button.btn “Create network”",
+    "nebula.network element button.nbdlg-x “✕”",
+    "nebula.network element input#nwname",
+    "nebula.network element input#nwport",
+    "nebula.network element input#nwsubnet"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-09",
+   "text": "The dialog warns when another network uses the port, or when another program on the computer holds it.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Q `port_status: a bound port reads bound`"
+   },
+   "code": [
+    "nebula.nebula command nebula.port_status(dynamic)",
+    "nebula.network element button.btn “Cancel”",
+    "nebula.network element button.btn “Create network”",
+    "nebula.network element button.nbdlg-x “✕”",
+    "nebula.network element input#nwname",
+    "nebula.network element input#nwport",
+    "nebula.network element input#nwsubnet",
+    "nebula.network timer setTimeout 300 in checkPort"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-10",
+   "text": "**Create network** makes a CA valid for 10 years and this device's certificate, and accepts traffic only from members of the network.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Q `create_network: …` (5 checks)"
+   },
+   "code": [
+    "nebula.nebula command nebula.create_network(dynamic)",
+    "nebula.network element button.btn “Cancel”",
+    "nebula.network element button.btn “Create network”",
+    "nebula.network element button.nbdlg-x “✕”",
+    "nebula.network element input#nwname",
+    "nebula.network element input#nwport",
+    "nebula.network element input#nwsubnet"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-11",
+   "text": "The **Service** tab shows the owner, the expiry date and the inbound rule. A banner warns 30 days before the CA or this device's certificate ends, and after it has ended.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula command nebula.info()",
+    "nebula.nebula element button.nb-tab “Service”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-12",
+   "text": "**Run now** starts the tunnel while Newbound runs, and **Stop** stops it.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Q `start: runs`, `info: t-qa running (supervised)`, `stop: stops it`"
+   },
+   "code": [
+    "nebula.nebula command nebula.start(dynamic)",
+    "nebula.nebula command nebula.stop(dynamic)",
+    "nebula.nebula element button.btn “Run now”",
+    "nebula.nebula element button.btn “Stop”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-13",
+   "text": "When the tunnel doesn't start, the page says why: no permission, the port is in use, or the engine stopped. The engine's output is under **Details**.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Q `start: tun permission failure explained` (runs when the permission is missing)"
+   },
+   "code": [
+    "nebula.nebula command nebula.start(dynamic)"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-14",
+   "text": "The page shows what this system needs before the tunnel can start: the `setcap` command on Linux, a `sudo` command on macOS, **Run as administrator** on Windows.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Q `info: tun block has os/arch/how`"
+   },
+   "code": [
+    "nebula.nebula command nebula.info()",
+    "nebula.nebula element button.btn “Copy”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-15",
+   "text": "After a new engine is installed on Linux, the page says it needs its permission again.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [],
+   "parity": []
+  },
+  {
+   "id": "NEB-16",
+   "text": "**Start at boot** starts the network a few seconds after Newbound starts.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula command nebula.set_boot(dynamic)",
+    "nebula.nebula element input.svc-boot"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-17",
+   "text": "On a computer with systemd, **Installed as systemd service**, **Running (systemd)** and **Restart** control a system service for the network.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula element button.btn “Restart”",
+    "nebula.nebula element input.svc-installed",
+    "nebula.nebula element input.svc-running"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-18",
+   "text": "**A network stopped by itself** in **Alert settings**, under the bell (off by default), alerts you when a running network's engine stops without **Stop**.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [],
+   "parity": []
+  },
+  {
+   "id": "NEB-19",
+   "text": "**Save configuration** is enabled only when something changed. Ctrl+S or ⌘S saves, and Esc asks before it discards unsaved changes.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula command nebula.save_config(dynamic)",
+    "nebula.nebula element button.btn “Save configuration”",
+    "nebula.nebula element button.nb-back “Back to all networks (Esc)”",
+    "nebula.nebula element input.f-groups",
+    "nebula.nebula element input.f-host",
+    "nebula.nebula element input.f-ipaddr",
+    "nebula.nebula element input.f-port",
+    "nebula.nebula element input.f-subnet",
+    "nebula.nebula message Discard the unsaved changes to ",
+    "nebula.nebula shortcut Escape",
+    "nebula.nebula shortcut ctrl+meta+S",
+    "nebula.nebula shortcut ctrl+meta+s"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-20",
+   "text": "The **Lighthouses** tab adds, edits and removes lighthouses. The change applies when you save.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.lighthouse element button.btn “Cancel”",
+    "nebula.lighthouse element button.btn “Save lighthouse”",
+    "nebula.lighthouse element button.nbdlg-x “✕”",
+    "nebula.lighthouse element input#lhport",
+    "nebula.lighthouse element input#lhprivateip",
+    "nebula.lighthouse element input#lhpublicip",
+    "nebula.nebula command nebula.save_config(dynamic)",
+    "nebula.nebula dynamic_control installControl(card[0], 'nebula', ctl)",
+    "nebula.nebula element button.btn “Add lighthouse”",
+    "nebula.nebula element button.nb-tab “Lighthouses”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-21",
+   "text": "**this host is a lighthouse (publicly reachable)** shows the **public address (for phones)** field.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula element input.f-amlighthouse",
+    "nebula.nebula element input.f-publicaddr"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-22",
+   "text": "**Override the other tabs with raw YAML** saves the YAML you write as the network's configuration file. It stays on, and your YAML stays, after a reload or a **Sync mesh**.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Q `save_config: use_yaml …`, `update_hosts: the raw YAML stays …` (3 checks)"
+   },
+   "code": [
+    "nebula.nebula command nebula.save_config(dynamic)",
+    "nebula.nebula element button.nb-tab “Advanced”",
+    "nebula.nebula element input.f-useyaml",
+    "nebula.nebula element textarea.f-yaml"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-23",
+   "text": "On Linux with the ufw firewall on, the **Service** tab shows the two ufw rules that phones and members need, each with **Copy**.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula element button.btn “Copy”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-24",
+   "text": "When Newbound only listens on this computer (`localhost`), the **Service** tab says phones and members can't open its pages over the network.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Q `info: http_address reported`"
+   },
+   "code": [
+    "nebula.nebula command nebula.info()"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-25",
+   "text": "**Add member** signs a certificate for a connected peer and sends it. The peer joins, and **Sync mesh** runs.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.member element button.btn “Cancel”",
+    "nebula.member element button.btn “Sign & deliver”",
+    "nebula.member element button.nbdlg-x “✕”",
+    "nebula.member element input#membergroups",
+    "nebula.member element input#memberipaddress",
+    "nebula.nebula command nebula.add_member(dynamic)",
+    "nebula.nebula command nebula.join_network(dynamic)",
+    "nebula.nebula dynamic_control installControl(card[0], 'nebula', ctl)",
+    "nebula.nebula element button.btn “Add member”",
+    "peer.peer_select command peer.peers()"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-26",
+   "text": "**Add member** proposes the lowest free address. With no connected peers, it's disabled and a note links to **Peers**.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.member element button.btn “Cancel”",
+    "nebula.member element button.btn “Sign & deliver”",
+    "nebula.member element button.nbdlg-x “✕”",
+    "nebula.member element input#membergroups",
+    "nebula.member element input#memberipaddress",
+    "nebula.nebula element a “Peers app”",
+    "nebula.nebula element button.btn “Add member”",
+    "nebula.nebula link ../peer/index.html"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-27",
+   "text": "On a network with the members-only inbound rule, every Newbound member also gets the group `member`.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Q `add_member: member group added on member-firewall network`"
+   },
+   "code": [
+    "nebula.nebula command nebula.add_member(dynamic)",
+    "nebula.nebula command nebula.set_firewall(dynamic)"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-28",
+   "text": "**Sync mesh** sends every member the addresses of all the others, the blocklist and the inbound rule. While it waits for a member that doesn't answer, it names that member, and it always ends with a message.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula command nebula.endpoints(dynamic)",
+    "nebula.nebula command nebula.set_firewall(dynamic)",
+    "nebula.nebula command nebula.update_blocklist(dynamic)",
+    "nebula.nebula command nebula.update_hosts(dynamic)",
+    "nebula.nebula element button.btn “Sync mesh”",
+    "nebula.nebula timer setInterval 1000 in track"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-29",
+   "text": "The members table shows each member's name, kind, address, groups, date added and expiry date. An expiry within 30 days is highlighted.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Q `members: both phones listed with added/not_after/fingerprint`"
+   },
+   "code": [
+    "nebula.nebula command nebula.members(dynamic)",
+    "nebula.nebula element button.nb-tab “Members”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-30",
+   "text": "**remove** asks you to confirm, then blocks the certificate here and on every Newbound member, and lists it under removed members.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Q `remove_member: …` (5 checks), `update_blocklist: refuses a non-fingerprint`"
+   },
+   "code": [
+    "nebula.nebula command nebula.remove_member(dynamic)",
+    "nebula.nebula command nebula.update_blocklist(dynamic)",
+    "nebula.nebula message Remove "
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-31",
+   "text": "**Add a phone** makes the phone's key and certificate and shows a join code, blurred until **Show code**, with a countdown. It disappears after 10 minutes or when you close the dialog.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Q `Mode A: …` (8 checks)"
+   },
+   "code": [
+    "nebula.nebula command nebula.add_phone(dynamic)",
+    "nebula.nebula element button.btn “Add a phone”",
+    "nebula.nebula handler error (.onerror)",
+    "nebula.nebula handler load (.onload)",
+    "nebula.nebula link ../app/asset/nebula/vendor/qrcode.js",
+    "nebula.nebula shortcut Enter",
+    "nebula.nebula timer setInterval 1000 in tick"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-32",
+   "text": "The join code can also be saved with **Download .nbjoin**, copied with **Copy link**, or saved for Mobile Nebula with **Download for Mobile Nebula**.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula timer setTimeout 1000 in download"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-33",
+   "text": "\"The phone made its own key? Paste its public key\" signs a key the phone made, and offers **Copy certificate** and **Copy CA**.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Q `B2: …` (4 checks)"
+   },
+   "code": [
+    "nebula.nebula command nebula.add_phone(dynamic)"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-34",
+   "text": "Without a lighthouse that has a public address, **Add a phone** refuses and offers a button to the tab that fixes it.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Q `add_phone: no lighthouse -> refused with reason no_lighthouse`"
+   },
+   "code": [
+    "nebula.nebula command nebula.add_phone(dynamic)",
+    "nebula.nebula timer setTimeout 50 in gotoTab"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-35",
+   "text": "With unsaved changes, **Add a phone** asks you to save them first.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [],
+   "parity": []
+  },
+  {
+   "id": "NEB-36",
+   "text": "**Invite over home Wi-Fi** is shown disabled, with the reason.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [],
+   "parity": []
+  },
+  {
+   "id": "NEB-37",
+   "text": "**Select Peer** at the top right makes the whole app work on a connected peer.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula command peer.info()",
+    "peer.peer_select command peer.peers()"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-38",
+   "text": "A peer without the Nebula app gets **Install on this peer**, and then **Reboot device**.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula element button.btn “Install on this peer”",
+    "nebula.nebula element button.btn “Reboot device”",
+    "nebula.nebula link ../peer/remote/",
+    "nebula.nebula message Reboot the device running "
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-39",
+   "text": "A network this device joined has no **Members** tab, and says that members are managed by the owner.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "nebula.nebula element button.nb-tab “Members”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-40",
+   "text": "**Add member** refuses a peer that already has a different network with the same name, and changes nothing on it.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Q `join_network: refuses …` (3 checks)"
+   },
+   "code": [
+    "nebula.nebula command nebula.info()"
+   ],
+   "parity": []
+  },
+  {
+   "id": "NEB-41",
+   "text": "**Save configuration** keeps the members-only inbound rule and the blocklist of removed members.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "Q `save_config: a save without …` (2 checks), `save_config: raw YAML on and off again keeps both`, `save_config: a caller that sends firewall and blocklist still wins`"
+   },
+   "code": [
+    "nebula.nebula command nebula.save_config(dynamic)"
+   ],
+   "parity": []
+  }
+ ],
+ "parity_rows": [],
+ "parity_notes": [],
+ "code_review": {
+  "nebula.nebula dynamic_control installControl(card[0], 'nebula', ctl)": [
+   "NEB-08",
+   "NEB-20",
+   "NEB-25"
+  ],
+  "nebula.nebula command nebula.info()": [
+   "NEB-01",
+   "NEB-07",
+   "NEB-11",
+   "NEB-14",
+   "NEB-24",
+   "NEB-40"
+  ],
+  "nebula.nebula command nebula.releases()": [
+   "NEB-02"
+  ],
+  "nebula.nebula command nebula.install_release(dynamic)": [
+   "NEB-04",
+   "NEB-05"
+  ],
+  "nebula.nebula command nebula.port_status(dynamic)": [
+   "NEB-09"
+  ],
+  "nebula.nebula command nebula.create_network(dynamic)": [
+   "NEB-10"
+  ],
+  "nebula.nebula command nebula.start(dynamic)": [
+   "NEB-12",
+   "NEB-13"
+  ],
+  "nebula.nebula command nebula.stop(dynamic)": [
+   "NEB-12"
+  ],
+  "nebula.nebula command nebula.set_boot(dynamic)": [
+   "NEB-16"
+  ],
+  "nebula.nebula command nebula.save_config(dynamic)": [
+   "NEB-19",
+   "NEB-20",
+   "NEB-22",
+   "NEB-41"
+  ],
+  "nebula.nebula command nebula.members(dynamic)": [
+   "NEB-29"
+  ],
+  "nebula.nebula command nebula.remove_member(dynamic)": [
+   "NEB-30"
+  ],
+  "nebula.nebula command nebula.set_firewall(dynamic)": [
+   "NEB-27",
+   "NEB-28"
+  ],
+  "nebula.nebula command nebula.update_blocklist(dynamic)": [
+   "NEB-28",
+   "NEB-30"
+  ],
+  "nebula.nebula command nebula.update_hosts(dynamic)": [
+   "NEB-28"
+  ],
+  "nebula.nebula command nebula.endpoints(dynamic)": [
+   "NEB-28"
+  ],
+  "nebula.nebula command nebula.add_member(dynamic)": [
+   "NEB-25",
+   "NEB-27"
+  ],
+  "nebula.nebula command nebula.join_network(dynamic)": [
+   "NEB-25"
+  ],
+  "nebula.nebula command nebula.add_phone(dynamic)": [
+   "NEB-31",
+   "NEB-33",
+   "NEB-34"
+  ],
+  "nebula.nebula command peer.info()": [
+   "NEB-37"
+  ],
+  "nebula.nebula dynamic_call json(); })\n      .then(function(raw){\n        clearTimeout(timer);\n        busy('.checkupdatebutton', ...)": [
+   "NEB-02"
+  ],
+  "nebula.nebula link ../peer/remote/": [
+   "NEB-38"
+  ],
+  "nebula.nebula link ../app/asset/nebula/vendor/qrcode.js": [
+   "NEB-31"
+  ],
+  "nebula.nebula link ../peer/index.html": [
+   "NEB-26"
+  ],
+  "nebula.nebula handler load (.onload)": [
+   "NEB-31"
+  ],
+  "nebula.nebula handler error (.onerror)": [
+   "NEB-31"
+  ],
+  "nebula.nebula shortcut Escape": [
+   "NEB-19"
+  ],
+  "nebula.nebula shortcut ctrl+meta+s": [
+   "NEB-19"
+  ],
+  "nebula.nebula shortcut ctrl+meta+S": [
+   "NEB-19"
+  ],
+  "nebula.nebula shortcut Enter": [
+   "NEB-31"
+  ],
+  "nebula.nebula timer setTimeout 4000 in status": "internal: a done message leaves after 4 s (the status strip)",
+  "nebula.nebula timer setTimeout 10000 in checkPlatform": [
+   "NEB-02"
+  ],
+  "nebula.nebula timer setTimeout 1500 in done": "internal: Copy says Copied for 1.5 s (NEB-23, NEB-32, NEB-33)",
+  "nebula.nebula timer setInterval 1000 in track": [
+   "NEB-28"
+  ],
+  "nebula.nebula timer setTimeout 1000 in download": [
+   "NEB-32"
+  ],
+  "nebula.nebula timer setTimeout 50 in gotoTab": [
+   "NEB-34"
+  ],
+  "nebula.nebula timer setInterval 1000 in tick": [
+   "NEB-31"
+  ],
+  "nebula.nebula message Install the ": [
+   "NEB-03"
+  ],
+  "nebula.nebula message That URL is the ": [
+   "NEB-03",
+   "NEB-05"
+  ],
+  "nebula.nebula message Reboot the device running ": [
+   "NEB-38"
+  ],
+  "nebula.nebula message Discard the unsaved changes to ": [
+   "NEB-19"
+  ],
+  "nebula.nebula message Remove ": [
+   "NEB-30"
+  ],
+  "nebula.nebula element button.nb-back “Back to all networks (Esc)”": [
+   "NEB-19"
+  ],
+  "nebula.nebula element button.nb-status-x “✕”": "internal: dismisses the status strip (every feature reports there)",
+  "nebula.nebula element button.btn “Refresh”": [
+   "NEB-01"
+  ],
+  "nebula.nebula element button.btn “Check for updates”": [
+   "NEB-02"
+  ],
+  "nebula.nebula element select.nb-select": [
+   "NEB-02",
+   "NEB-03"
+  ],
+  "nebula.nebula element button.btn “Install”": [
+   "NEB-04"
+  ],
+  "nebula.nebula element input.f-releaseurl": [
+   "NEB-05"
+  ],
+  "nebula.nebula element button.btn “Install from URL”": [
+   "NEB-05"
+  ],
+  "nebula.nebula element button.btn “Install on this peer”": [
+   "NEB-38"
+  ],
+  "nebula.nebula element button.btn “Reboot device”": [
+   "NEB-38"
+  ],
+  "nebula.nebula element button.btn “New network”": [
+   "NEB-06",
+   "NEB-08"
+  ],
+  "nebula.nebula element button.nb-tab “Service”": [
+   "NEB-11"
+  ],
+  "nebula.nebula element button.nb-tab “Lighthouses”": [
+   "NEB-20"
+  ],
+  "nebula.nebula element button.nb-tab “Members”": [
+   "NEB-29",
+   "NEB-39"
+  ],
+  "nebula.nebula element button.nb-tab “Advanced”": [
+   "NEB-22"
+  ],
+  "nebula.nebula element button.btn “Save configuration”": [
+   "NEB-19"
+  ],
+  "nebula.nebula element button.btn “Copy”": [
+   "NEB-14",
+   "NEB-23"
+  ],
+  "nebula.nebula element button.btn “Run now”": [
+   "NEB-12"
+  ],
+  "nebula.nebula element button.btn “Stop”": [
+   "NEB-12"
+  ],
+  "nebula.nebula element input.svc-boot": [
+   "NEB-16"
+  ],
+  "nebula.nebula element input.svc-installed": [
+   "NEB-17"
+  ],
+  "nebula.nebula element input.svc-running": [
+   "NEB-17"
+  ],
+  "nebula.nebula element button.btn “Restart”": [
+   "NEB-17"
+  ],
+  "nebula.nebula element input.f-amlighthouse": [
+   "NEB-21"
+  ],
+  "nebula.nebula element input.f-publicaddr": [
+   "NEB-21"
+  ],
+  "nebula.nebula element input.f-host": [
+   "NEB-19"
+  ],
+  "nebula.nebula element input.f-port": [
+   "NEB-19"
+  ],
+  "nebula.nebula element input.f-subnet": [
+   "NEB-19"
+  ],
+  "nebula.nebula element input.f-ipaddr": [
+   "NEB-19"
+  ],
+  "nebula.nebula element input.f-groups": [
+   "NEB-19"
+  ],
+  "nebula.nebula element button.btn “Add lighthouse”": [
+   "NEB-20"
+  ],
+  "nebula.nebula element button.btn “Sync mesh”": [
+   "NEB-28"
+  ],
+  "nebula.nebula element button.btn “Add a phone”": [
+   "NEB-31"
+  ],
+  "nebula.nebula element button.btn “Add member”": [
+   "NEB-25",
+   "NEB-26"
+  ],
+  "nebula.nebula element a “Peers app”": [
+   "NEB-26"
+  ],
+  "nebula.nebula element input.f-useyaml": [
+   "NEB-22"
+  ],
+  "nebula.nebula element textarea.f-yaml": [
+   "NEB-22"
+  ],
+  "nebula.network timer setTimeout 300 in checkPort": [
+   "NEB-09"
+  ],
+  "nebula.network element button.nbdlg-x “✕”": [
+   "NEB-08",
+   "NEB-09",
+   "NEB-10"
+  ],
+  "nebula.network element input#nwname": [
+   "NEB-08",
+   "NEB-09",
+   "NEB-10"
+  ],
+  "nebula.network element input#nwsubnet": [
+   "NEB-08",
+   "NEB-09",
+   "NEB-10"
+  ],
+  "nebula.network element input#nwport": [
+   "NEB-08",
+   "NEB-09",
+   "NEB-10"
+  ],
+  "nebula.network element button.btn “Cancel”": [
+   "NEB-08",
+   "NEB-09",
+   "NEB-10"
+  ],
+  "nebula.network element button.btn “Create network”": [
+   "NEB-08",
+   "NEB-09",
+   "NEB-10"
+  ],
+  "nebula.member element button.nbdlg-x “✕”": [
+   "NEB-25",
+   "NEB-26"
+  ],
+  "nebula.member element input#memberipaddress": [
+   "NEB-25",
+   "NEB-26"
+  ],
+  "nebula.member element input#membergroups": [
+   "NEB-25",
+   "NEB-26"
+  ],
+  "nebula.member element button.btn “Cancel”": [
+   "NEB-25",
+   "NEB-26"
+  ],
+  "nebula.member element button.btn “Sign & deliver”": [
+   "NEB-25",
+   "NEB-26"
+  ],
+  "nebula.lighthouse element button.nbdlg-x “✕”": [
+   "NEB-20"
+  ],
+  "nebula.lighthouse element input#lhprivateip": [
+   "NEB-20"
+  ],
+  "nebula.lighthouse element input#lhpublicip": [
+   "NEB-20"
+  ],
+  "nebula.lighthouse element input#lhport": [
+   "NEB-20"
+  ],
+  "nebula.lighthouse element button.btn “Cancel”": [
+   "NEB-20"
+  ],
+  "nebula.lighthouse element button.btn “Save lighthouse”": [
+   "NEB-20"
+  ],
+  "app.home command app.read(lib,id)": "kit: the shared ⌂ (app:home), core's, not Nebula's",
+  "app.home command app.newlib(lib,readers,writers)": "kit: the shared ⌂ (app:home), core's, not Nebula's",
+  "app.home link ../app/index.html": "kit: the shared ⌂ (app:home), core's, not Nebula's",
+  "app.home storage runtime record tasklists": "kit: the shared ⌂ (app:home), core's, not Nebula's",
+  "app.home element a.nb-home “All apps”": "kit: the shared ⌂ (app:home), core's, not Nebula's",
+  "peer.peer_select command peer.peers()": [
+   "NEB-25",
+   "NEB-37"
+  ],
+  "app.alerts command app.exec(lib,id,args)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts command app.read(lib,id)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts link ../app/asset/app/alerts-sw.js": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts link ../app/asset/app/icons/": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts command app.exec()": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts server_event window.NBAlerts": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler statechange (w)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler message (navigator.serviceWorker)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler nb-slot (document)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler pointerdown (document)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler keydown (document)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler click (document)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler nb-ui-ready (document)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler storage (window)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler nb-socket (document)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler visibilitychange (document)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler click (btn)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler scroll .nba-chips": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler pagehide (window)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler click [data-k=\"p:close\"]": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler keydown [data-k=\"p:close\"]": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler input [data-k=\"p:close\"]": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler change [data-k=\"p:close\"]": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler focusin [data-k=\"p:close\"]": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler focusout [data-k=\"p:close\"]": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler mousedown (SCRIM)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler resize (window)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts handler change (PHONE)": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts storage_event storage event nb.alerts.opened": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts shortcut Tab": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts shortcut Enter": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts shortcut  ": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts shortcut Delete": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts shortcut Backspace": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts shortcut ArrowDown": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts shortcut ArrowUp": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts shortcut Home": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts shortcut End": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts shortcut shift+Escape": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts shortcut shift+Tab": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts timer setTimeout FADE_MS in toast": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts timer setTimeout 2000 in fade": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts timer setTimeout FADE_MS in test": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts timer setInterval POLL_MS in start": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts timer setInterval PRESENCE_MS in start": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts timer setTimeout 150 in list": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts timer setTimeout 6000 in removeRows": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts timer setInterval 30000 in openPanel": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts timer setTimeout 400 in closePanel": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.alerts storage localStorage nb.alerts.": "kit: the shared alerts (app.alerts, mounted by ⌂ or the header); NEB-18 is its setting",
+  "app.https command app.secure_url(host)": "kit: the shared secure-address card (app.https, mounted by ⌂)",
+  "app.https server_event window.NBSecure": "kit: the shared secure-address card (app.https, mounted by ⌂)",
+  "app.https handler click (document)": "kit: the shared secure-address card (app.https, mounted by ⌂)",
+  "app.https timer setTimeout 5000 in reachable": "kit: the shared secure-address card (app.https, mounted by ⌂)",
+  "app.https timer setTimeout 1400 in go": "kit: the shared secure-address card (app.https, mounted by ⌂)",
+  "app.https storage localStorage nbs.": "kit: the shared secure-address card (app.https, mounted by ⌂)",
+  "app.https route #hash": "kit: the shared secure-address card (app.https, mounted by ⌂)",
+  "app.select handler change select": "kit: core's select, used by peer_select (NEB-25, NEB-37)"
+ }
+}
